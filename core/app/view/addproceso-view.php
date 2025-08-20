@@ -97,6 +97,4 @@ print "<script>window.location='index.php?view=recepcion';</script>";
 
    
 }
-}
-
 ?>
