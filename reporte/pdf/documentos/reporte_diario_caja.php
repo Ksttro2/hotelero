@@ -17,7 +17,7 @@ include "../../../core/app/model/GastoData.php";
 
 	require_once(dirname(__FILE__).'/../html2pdf.class.php');
     
-     include(dirname('__FILE__').'/reporte_diario_caja/reporte_diario_caja_html.php');
+     include(dirname(__FILE__).'/reporte_diario_caja/reporte_diario_caja_html.php');
     $content = ob_get_clean();
 
     try

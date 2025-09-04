@@ -2,7 +2,7 @@
 class CajaData {
 	public static $tablename = "caja";
 
-	public function CajaData(){
+	public function __construct(){
 
 	
         $this->fecha_apertura = "";
@@ -10,13 +10,14 @@ class CajaData {
         $this->monto_apertura = "";
         $this->monto_cierre = "";
 		$this->fecha_creada = "NOW()"; 
-	} 
+	}
+	public function CajaData(){ $this->__construct(); }
 
 	public function getUsuario(){ return UserData::getById($this->id_usuario);}
 
 	public function add(){
 		$sql = "insert into ".self::$tablename." (fecha_apertura,monto_apertura,estado,id_usuario,fecha_creada) ";
-		$sql .= "value (\"$this->fecha_apertura\",\"$this->monto_apertura\",1,$this->id_usuario,NOW())";
+		$sql .= "values (\"$this->fecha_apertura\",\"$this->monto_apertura\",1,$this->id_usuario,NOW())";
 		return Executor::doit($sql);
 	}
 

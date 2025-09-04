@@ -4,19 +4,20 @@ class ReservaData {
 
 
 
-	public function ReservaData(){
+	public function __construct(){
 		$this->name = ""; 
 		$this->start = "";
 		$this->end = "";
 		$this->status = "";
 		$this->paid = "";
-	} 
+	}
+	public function ReservaData(){ $this->__construct(); }
 
 	public function getHabitacion(){ return HabitacionData::getById($this->room_id);}
 
 	public function add(){
 		$sql = "insert into reservations (name,start,end,room_id,status,paid) ";
-		$sql .= "value (\"$this->name\",\"$this->start\",\"$this->end\",$this->room_id,\"$this->status\",$this->paid)";
+		$sql .= "values (\"$this->name\",\"$this->start\",\"$this->end\",$this->room_id,\"$this->status\",$this->paid)";
 		Executor::doit($sql);
 	}
 

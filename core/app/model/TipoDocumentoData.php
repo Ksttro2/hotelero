@@ -4,14 +4,15 @@ class TipoDocumentoData {
 
 
 
-	public function TipoDocumentoData(){
+	public function __construct(){
 		$this->nombre = "";
 		$this->fecha_creada = "NOW()";
 	}
+	public function TipoDocumentoData(){ $this->__construct(); }
 
 	public function add(){
 		$sql = "insert into tipo_documento (nombre,fecha_creada) ";
-		$sql .= "value (\"$this->nombre\",$this->fecha_creada)";
+		$sql .= "values (\"$this->nombre\",$this->fecha_creada)";
 		Executor::doit($sql);
 	}
 

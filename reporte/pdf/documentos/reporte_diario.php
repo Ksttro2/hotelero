@@ -17,7 +17,7 @@ include "../../../core/app/model/ProductoData.php";
 		
 
     
-     include(dirname('__FILE__').'/reporte_diario/reporte_diario_html.php');
+     include(dirname(__FILE__).'/reporte_diario/reporte_diario_html.php');
     $content = ob_get_clean();
 
     try 

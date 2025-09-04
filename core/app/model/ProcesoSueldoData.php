@@ -2,16 +2,17 @@
 class ProcesoSueldoData {
 	public static $tablename = "proceso_sueldo";
 
-	public function ProcesoSueldoData(){ 
+	public function __construct(){ 
 		$this->fecha = "";
 		$this->fecha_creada = "NOW()";
 	}
+	public function ProcesoSueldoData(){ $this->__construct(); }
 
 	public function getSueldo(){ return SueldoData::getById($this->id_sueldo);}
 
 	public function add(){
 		$sql = "insert into proceso_sueldo (id_sueldo,monto,fecha,id_caja,tipo,fecha_creada) ";
-		$sql .= "value ($this->id_sueldo,\"$this->monto\",\"$this->fecha\",$this->id_caja,$this->tipo,$this->fecha_creada)";
+		$sql .= "values ($this->id_sueldo,\"$this->monto\",\"$this->fecha\",$this->id_caja,$this->tipo,$this->fecha_creada)";
 		return Executor::doit($sql);
 	}
  

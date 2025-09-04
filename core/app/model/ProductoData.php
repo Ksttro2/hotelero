@@ -1,25 +1,31 @@
 <?php
 class ProductoData {
-	public static $tablename = "producto";
+    public static $tablename = "producto";
 
-
-	public function ProductoData(){
-		$this->codigo = ""; 
-		$this->nombre = "";
-		$this->marca = "";
-		$this->descripcion = "";
-		$this->precio_compra = "";
-		$this->precio_venta = "";
-		$this->fecha_creada = "NOW()";
-	} 
+    // PHP 8 constructor
+    public function __construct(){
+        $this->codigo = ""; 
+        $this->nombre = "";
+        $this->marca = "";
+        $this->presentacion = "";
+        $this->descripcion = "";
+        $this->precio_compra = "";
+        $this->precio_venta = "";
+        $this->stock = 0;
+        $this->id_proveedor = 0;
+        $this->fecha_creada = "NOW()";
+    }
+    // Backward compatibility for very old PHP (no-op in PHP 8)
+    public function ProductoData(){ $this->__construct(); }
 
 	public function getProveedor(){ return PersonaData::getById($this->id_proveedor);}
 
-	public function add(){
-		$sql = "insert into producto (codigo,nombre,marca,presentacion,descripcion,precio_compra,precio_venta,stock,id_proveedor,fecha_creada) ";
-		$sql .= "value (\"$this->codigo\",\"$this->nombre\",\"$this->marca\",\"$this->presentacion\",\"$this->descripcion\",\"$this->precio_compra\",\"$this->precio_venta\",\"$this->stock\",\"$this->id_proveedor\",$this->fecha_creada)";
-		return Executor::doit($sql);
-	}
+    public function add(){
+        $fecha = ($this->fecha_creada && trim($this->fecha_creada) !== "") ? $this->fecha_creada : "NOW()";
+        $sql = "insert into producto (codigo,nombre,marca,presentacion,descripcion,precio_compra,precio_venta,stock,id_proveedor,fecha_creada) ";
+        $sql .= "values (\"$this->codigo\",\"$this->nombre\",\"$this->marca\",\"$this->presentacion\",\"$this->descripcion\",\"$this->precio_compra\",\"$this->precio_venta\",\"$this->stock\",\"$this->id_proveedor\",$fecha)";
+        return Executor::doit($sql);
+    }
 
 	public static function delById($id){
 		$sql = "delete from ".self::$tablename." where id=$id";

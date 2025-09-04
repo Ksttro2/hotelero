@@ -1,8 +1,10 @@
 
 
 <?php
+if(Core::$debug_sql){ echo "<pre>[addventa] start POST=".htmlspecialchars(json_encode($_POST))."</pre>"; }
  $session_id= session_id(); 
 $tmps = TmpData::getAllTemporal($session_id);
+if(Core::$debug_sql){ echo "<pre>[addventa] tmps=".count($tmps)."</pre>"; }
 if(count($tmps)>0){
  
 $contador=0;
@@ -40,11 +42,15 @@ endforeach;
   
 
 
+if(Core::$debug_sql){ echo "<pre>[addventa] contador=".$contador." hasPost=".(count($_POST)>0?1:0)."</pre>"; }
 if(count($_POST)>0 and $contador=='0'){
-  
-	$cajas = CajaData::getAllAbierto(); 
- 	if(count($cajas)>0){ $id_caja=$cajas->id;
- 	}else{$id_caja='NULL';}
+    $cajas = CajaData::getAllAbierto();
+    if(!$cajas){
+        echo "<script>alert('Debe abrir caja antes de registrar una venta de productos'); window.location='index.php?view=apertura_caja';</script>";
+        return;
+    }
+    if(Core::$debug_sql){ echo "<pre>[addventa] caja abierta=".(is_object($cajas)?$cajas->id:'NULL')."</pre>"; }
+    $id_caja=$cajas->id;
  	
  	$total=0; 
  	$tmpes = TmpData::getAllTemporal($session_id); 
@@ -53,13 +59,14 @@ if(count($_POST)>0 and $contador=='0'){
 	endforeach;
 
  	
- 	if(isset($_POST['tipo_id_cliente']) and $_POST['tipo_id_cliente']=='1'){
-	$venta = new VentaData();  
-		$venta->id_tipo_comprobante= $_POST['id_tipo_comprobante'];
-		$venta->id_tipo_pago=1;
-		$venta->total= $total;
-		$venta->id_usuario = $_SESSION["user_id"];
-		$venta->id_caja = $id_caja;
+	if(isset($_POST['tipo_id_cliente']) and $_POST['tipo_id_cliente']=='1'){
+    if(Core::$debug_sql){ echo "<pre>[addventa] tipo cliente=huesped</pre>"; }
+    $venta = new VentaData();  
+        $venta->id_tipo_comprobante= isset($_POST['id_tipo_comprobante'])? (int)$_POST['id_tipo_comprobante'] : 1;
+        $venta->id_tipo_pago=1;
+        $venta->total= $total;
+        $venta->id_usuario = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : 0;
+        $venta->id_caja = $id_caja;
 		$v=$venta->addVentaHuesped();
  
  
@@ -70,22 +77,23 @@ if(count($_POST)>0 and $contador=='0'){
 		$procesoventa = new ProcesoVentaData(); 
 		$procesoventa->id_producto=$p->id_producto; 
 		$procesoventa->id_caja=$id_caja; 
-		$procesoventa->id_operacion=$_POST['id_operacion'];
+		$procesoventa->id_operacion= isset($_POST['id_operacion']) ? (int)$_POST['id_operacion'] : 'NULL';
 		$procesoventa->id_venta=$v[1];
 		$procesoventa->cantidad=$p->cantidad_tmp;
 		$procesoventa->precio=$p->precio_tmp; 
-		$procesoventa->id_usuario = $_SESSION["user_id"];
-		if($_POST['pagado']==2){
-		$procesoventa->fecha_creada="NULL"; 
-		}  
-		$procesoventa->add();
-	endforeach;
+        $procesoventa->id_usuario = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : 0;
+        if(isset($_POST['pagado']) && $_POST['pagado']==2){
+        $procesoventa->fecha_creada="NULL"; 
+        }  
+        $procesoventa->add();
+    endforeach;
 
 
 
 
   
 	}else{
+        if(Core::$debug_sql){ echo "<pre>[addventa] tipo cliente=natural</pre>"; }
 
 
 		if(isset($_POST['nombre_cliente']) and $_POST['nombre_cliente']!=''){
@@ -98,13 +106,13 @@ if(count($_POST)>0 and $contador=='0'){
 		}
  
 
-		$venta = new VentaData();  
-		$venta->id_tipo_comprobante= $_POST['id_tipo_comprobante'];
-		$venta->id_tipo_pago=1;
-		$venta->total= $total; 
-		$venta->id_proveedor=$id_cliente;
-		$venta->id_usuario = $_SESSION["user_id"];
-		$venta->id_caja = $id_caja;
+        $venta = new VentaData();  
+        $venta->id_tipo_comprobante= isset($_POST['id_tipo_comprobante'])? (int)$_POST['id_tipo_comprobante'] : 1;
+        $venta->id_tipo_pago=1;
+        $venta->total= $total; 
+        $venta->id_proveedor=$id_cliente;
+        $venta->id_usuario = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : 0;
+        $venta->id_caja = $id_caja;
 		$v=$venta->addVenta();
 
   
@@ -114,17 +122,17 @@ if(count($_POST)>0 and $contador=='0'){
 		 
 		$procesoventa = new ProcesoVentaData();
 		$procesoventa->id_producto=$p->id_producto; 
-		$procesoventa->id_operacion='NULL';
+        $procesoventa->id_operacion='NULL';
 		$procesoventa->id_venta=$v[1];
 		$procesoventa->cantidad=$p->cantidad_tmp;
 		$procesoventa->precio=$p->precio_tmp; 
-		$procesoventa->id_usuario = $_SESSION["user_id"];
-		$procesoventa->id_caja = $id_caja;
-		if($_POST['pagado']==2){
-		$procesoventa->fecha_creada="NULL"; 
-		}  
-		$procesoventa->add();
-	endforeach;
+        $procesoventa->id_usuario = isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : 0;
+        $procesoventa->id_caja = $id_caja;
+        if(isset($_POST['pagado']) && $_POST['pagado']==2){
+        $procesoventa->fecha_creada="NULL"; 
+        }  
+        $procesoventa->add();
+    endforeach;
 
 	}
 
@@ -138,10 +146,23 @@ if(count($_POST)>0 and $contador=='0'){
 
 ?>
 <script type="text/javascript">
-	alert("La venta de productos se ha procesado satisfactoriamente");
+    // Venta guardada, enviar a imprimir en térmica
+    alert("La venta de productos se ha procesado satisfactoriamente");
 </script>
 <?php 
-print "<script>window.location='index.php?view=recepcion';</script>";
+// Redirigir a impresión ESC/POS con el ID de la venta creada
+print "<script>window.location='index.php?view=imprimir_factura_venta&id=".$v[1]."';</script>";
+
+}
+
+// Si hay productos en temporal pero no se envió el formulario, evitar pantalla en blanco
+else{
+?>
+<script type="text/javascript">
+    alert("Formulario incompleto. Vuelva a intentar desde Proceso de venta.");
+</script>
+<?php 
+print "<script>window.location='index.php?view=venta';</script>";
 
 }
 

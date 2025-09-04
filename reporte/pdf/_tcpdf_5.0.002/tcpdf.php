@@ -1,4 +1,4 @@
-<?php
+ï»¿<?php
 //============================================================+
 // File name   : tcpdf.php
 // Begin       : 2002-08-03
@@ -66,7 +66,7 @@
 // dullus for text Justification.
 // Bob Vincent (pillarsdotnet@users.sourceforge.net) for <li> value attribute.
 // Patrick Benny for text stretch suggestion on Cell().
-// Johannes Güntert for JavaScript support.
+// Johannes GÃ¼ntert for JavaScript support.
 // Denis Van Nuffelen for Dynamic Form.
 // Jacek Czekaj for multibyte justification
 // Anthony Ferrara for the reintroduction of legacy image methods.
@@ -77,7 +77,7 @@
 // Mohamad Ali Golkar, Saleh AlMatrafe, Charles Abbott for Arabic and Persian support.
 // Moritz Wagner and Andreas Wurmser for graphic functions.
 // Andrew Whitehead for core fonts support.
-// Esteban Joël Marín for OpenType font conversion.
+// Esteban JoÃ«l MarÃ­n for OpenType font conversion.
 // Teus Hagen for several suggestions and fixes.
 // Yukihiro Nakadaira for CID-0 CJK fonts fixes.
 // Kosmas Papachristos for some CSS improvements.
@@ -505,13 +505,13 @@ if (!class_exists('TCPDF', false)) {
 		 * @var alias for total number of pages
 		 * @access protected
 		 */
-		protected $AliasNbPages = '{nb}';
+		protected $AliasNbPages = '[nb]';
 
 		/**
 		 * @var alias for page number
 		 * @access protected
 		 */
-		protected $AliasNumPage = '{pnb}';
+		protected $AliasNumPage = '[pnb]';
 
 		/**
 		 * @var right-bottom corner X coordinate of inserted image
@@ -1840,8 +1840,8 @@ if (!class_exists('TCPDF', false)) {
 				// \p{Z} or \p{Separator}: any kind of Unicode whitespace or invisible separator.
 				// \p{Lo} or \p{Other_Letter}: a Unicode letter or ideograph that does not have lowercase and uppercase variants.
 				// \p{Lo} is needed because Chinese characters are packed next to each other without spaces in between.
-				//$this->re_spaces = '/[\s\p{Z}\p{Lo}]/u';
-				$this->re_spaces = '/[\s\p{Z}]/u';
+				//$this->re_spaces = '/[\s\p[Z]\p{Lo}]/u';
+				$this->re_spaces = '/[\s\p[Z]]/u';
 			} else {
 				// PCRE unicode support is turned OFF
 				$this->re_spaces = '/[\s]/';
@@ -2002,7 +2002,7 @@ if (!class_exists('TCPDF', false)) {
 			if (empty($orientation)) {
 				$orientation = $default_orientation;
 			} else {
-				$orientation = $orientation{0};
+				$orientation = $orientation[0];
 				$orientation = strtoupper($orientation);
 			}
 			if (in_array($orientation, $valid_orientations) AND ($orientation != $default_orientation)) {
@@ -4086,9 +4086,9 @@ if (!class_exists('TCPDF', false)) {
 			* UTF-8 (hex): 0xC2 0xAD (c2ad)
 			* UTF-8 character: chr(194).chr(173)
 			*/
-			$txt = preg_replace('/([\\xc2]{1}[\\xad]{1})/', '', $txt);
+			$txt = preg_replace('/([\\xc2][1][\\xad]{1})/', '', $txt);
 			if (!$this->isunicode) {
-				$txt = preg_replace('/([\\xad]{1})/', '', $txt);
+				$txt = preg_replace('/([\\xad][1])/', '', $txt);
 			}
 			return $txt;
 		}
@@ -5225,15 +5225,20 @@ if (!class_exists('TCPDF', false)) {
 		 * @access public
 		 * @since 2.3.000 (2008-03-05)
 		 */
-		public function unichr($c) {
-			if (!$this->isunicode) {
-				return chr($c);
-			} elseif ($c <= 0x7F) {
-				// one byte
-				return chr($c);
-			} elseif ($c <= 0x7FF) {
-				// two bytes
-				return chr(0xC0 | $c >> 6).chr(0x80 | $c & 0x3F);
+        public function unichr($c) {
+            // Be tolerant to malformed inputs: ensure integer codepoint
+            if (!is_int($c)) {
+                if (!is_numeric($c)) { return ''; }
+                $c = (int)$c;
+            }
+            if (!$this->isunicode) {
+                return chr($c);
+            } elseif ($c <= 0x7F) {
+                // one byte
+                return chr($c);
+            } elseif ($c <= 0x7FF) {
+                // two bytes
+                return chr(0xC0 | $c >> 6).chr(0x80 | $c & 0x3F);
 			} elseif ($c <= 0xFFFF) {
 				// three bytes
 				return chr(0xE0 | $c >> 12).chr(0x80 | $c >> 6 & 0x3F).chr(0x80 | $c & 0x3F);
@@ -5577,7 +5582,7 @@ if (!class_exists('TCPDF', false)) {
 		public function set_mqr($mqr) {
 			if(!defined('PHP_VERSION_ID')) {
 				$version = PHP_VERSION;
-				define('PHP_VERSION_ID', (($version{0} * 10000) + ($version{2} * 100) + $version{4}));
+				define('PHP_VERSION_ID', (($version[0] * 10000) + ($version[2] * 100) + $version[4]));
 			}
 			if (PHP_VERSION_ID < 50300) {
 				@set_magic_quotes_runtime($mqr);
@@ -5592,7 +5597,7 @@ if (!class_exists('TCPDF', false)) {
 		public function get_mqr() {
 			if(!defined('PHP_VERSION_ID')) {
 				$version = PHP_VERSION;
-				define('PHP_VERSION_ID', (($version{0} * 10000) + ($version{2} * 100) + $version{4}));
+				define('PHP_VERSION_ID', (($version[0] * 10000) + ($version[2] * 100) + $version[4]));
 			}
 			if (PHP_VERSION_ID < 50300) {
 				return @get_magic_quotes_runtime();
@@ -6289,22 +6294,22 @@ if (!class_exists('TCPDF', false)) {
 				$nbs = $this->formatPageNumber($nb);
 				$nbu = $this->UTF8ToUTF16BE($nbs, false); // replacement for unicode font
 				$alias_a = $this->_escape($this->AliasNbPages);
-				$alias_au = $this->_escape('{'.$this->AliasNbPages.'}');
+				$alias_au = $this->_escape('['.$this->AliasNbPages.']');
 				if ($this->isunicode) {
 					$alias_b = $this->_escape($this->UTF8ToLatin1($this->AliasNbPages));
-					$alias_bu = $this->_escape($this->UTF8ToLatin1('{'.$this->AliasNbPages.'}'));
+					$alias_bu = $this->_escape($this->UTF8ToLatin1('['.$this->AliasNbPages.']'));
 					$alias_c = $this->_escape($this->utf8StrRev($this->AliasNbPages, false, $this->tmprtl));
-					$alias_cu = $this->_escape($this->utf8StrRev('{'.$this->AliasNbPages.'}', false, $this->tmprtl));
+					$alias_cu = $this->_escape($this->utf8StrRev('['.$this->AliasNbPages.']', false, $this->tmprtl));
 				}
 			}
 			if (!empty($this->AliasNumPage)) {
 				$alias_pa = $this->_escape($this->AliasNumPage);
-				$alias_pau = $this->_escape('{'.$this->AliasNumPage.'}');
+				$alias_pau = $this->_escape('['.$this->AliasNumPage.']');
 				if ($this->isunicode) {
 					$alias_pb = $this->_escape($this->UTF8ToLatin1($this->AliasNumPage));
-					$alias_pbu = $this->_escape($this->UTF8ToLatin1('{'.$this->AliasNumPage.'}'));
+					$alias_pbu = $this->_escape($this->UTF8ToLatin1('['.$this->AliasNumPage.']'));
 					$alias_pc = $this->_escape($this->utf8StrRev($this->AliasNumPage, false, $this->tmprtl));
-					$alias_pcu = $this->_escape($this->utf8StrRev('{'.$this->AliasNumPage.'}', false, $this->tmprtl));
+					$alias_pcu = $this->_escape($this->utf8StrRev('['.$this->AliasNumPage.']', false, $this->tmprtl));
 				}
 			}
 			$pagegroupnum = 0;
@@ -6321,12 +6326,12 @@ if (!class_exists('TCPDF', false)) {
 						$vs = $this->formatPageNumber($v);
 						$vu = $this->UTF8ToUTF16BE($vs, false);
 						$alias_ga = $this->_escape($k);
-						$alias_gau = $this->_escape('{'.$k.'}');
+						$alias_gau = $this->_escape('['.$k.']');
 						if ($this->isunicode) {
 							$alias_gb = $this->_escape($this->UTF8ToLatin1($k));
-							$alias_gbu = $this->_escape($this->UTF8ToLatin1('{'.$k.'}'));
+							$alias_gbu = $this->_escape($this->UTF8ToLatin1('['.$k.']'));
 							$alias_gc = $this->_escape($this->utf8StrRev($k, false, $this->tmprtl));
-							$alias_gcu = $this->_escape($this->utf8StrRev('{'.$k.'}', false, $this->tmprtl));
+							$alias_gcu = $this->_escape($this->utf8StrRev('['.$k.']', false, $this->tmprtl));
 						}
 						$temppage = str_replace($alias_gau, $vu, $temppage);
 						if ($this->isunicode) {
@@ -6341,12 +6346,12 @@ if (!class_exists('TCPDF', false)) {
 						$pvu = $this->UTF8ToUTF16BE($pvs, false);
 						$pk = str_replace('{nb', '{pnb', $k);
 						$alias_pga = $this->_escape($pk);
-						$alias_pgau = $this->_escape('{'.$pk.'}');
+						$alias_pgau = $this->_escape('['.$pk.']');
 						if ($this->isunicode) {
 							$alias_pgb = $this->_escape($this->UTF8ToLatin1($pk));
-							$alias_pgbu = $this->_escape($this->UTF8ToLatin1('{'.$pk.'}'));
+							$alias_pgbu = $this->_escape($this->UTF8ToLatin1('['.$pk.']'));
 							$alias_pgc = $this->_escape($this->utf8StrRev($pk, false, $this->tmprtl));
-							$alias_pgcu = $this->_escape($this->utf8StrRev('{'.$pk.'}', false, $this->tmprtl));
+							$alias_pgcu = $this->_escape($this->utf8StrRev('['.$pk.']', false, $this->tmprtl));
 						}
 						$temppage = str_replace($alias_pgau, $pvu, $temppage);
 						if ($this->isunicode) {
@@ -7117,12 +7122,12 @@ if (!class_exists('TCPDF', false)) {
 					$font = file_get_contents($fontfile);
 					$compressed = (substr($file, -2) == '.z');
 					if ((!$compressed) AND (isset($info['length2']))) {
-						$header = (ord($font{0}) == 128);
+						$header = (ord($font[0]) == 128);
 						if ($header) {
 							//Strip first binary header
 							$font = substr($font, 6);
 						}
-						if ($header AND (ord($font{$info['length1']}) == 128)) {
+						if ($header AND (ord($font[$info['length1']]) == 128)) {
 							//Strip second binary header
 							$font = substr($font, 0, $info['length1']).substr($font, ($info['length1'] + 6));
 						}
@@ -7996,7 +8001,7 @@ if (!class_exists('TCPDF', false)) {
 			if (isset($this->newpagegroup[$this->page])) {
 				// start a new group
 				$n = sizeof($this->pagegroups) + 1;
-				$alias = '{nb'.$n.'}';
+				$alias = '[nb'.$n.']';
 				$this->pagegroups[$alias] = 1;
 				$this->currpagegroup = $alias;
 			} elseif ($this->currpagegroup) {
@@ -8307,7 +8312,7 @@ if (!class_exists('TCPDF', false)) {
 				$strarr = array();
 				$strlen = strlen($str);
 				for ($i=0; $i < $strlen; ++$i) {
-					$strarr[] = ord($str{$i});
+					$strarr[] = ord($str[$i]);
 				}
 				// insert new value on cache
 				$this->cache_UTF8StringToArray['_'.$str] = $strarr;
@@ -8319,7 +8324,7 @@ if (!class_exists('TCPDF', false)) {
 			$str .= ''; // force $str to be a string
 			$length = strlen($str);
 			for ($i = 0; $i < $length; ++$i) {
-				$char = ord($str{$i}); // get one string character at time
+				$char = ord($str[$i]); // get one string character at time
 				if (count($bytes) == 0) { // get starting octect
 					if ($char <= 0x7F) {
 						$unicode[] = $char; // use the character "as is" because is ASCII
@@ -8591,7 +8596,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @access public
 		 */
 		public function addHtmlLink($url, $name, $fill=0, $firstline=false, $color='', $style=-1, $firstblock=false) {
-			if (!$this->empty_string($url) AND ($url{0} == '#')) {
+			if (!$this->empty_string($url) AND ($url[0] == '#')) {
 				// convert url to internal link
 				$page = intval(substr($url, 1));
 				$url = $this->AddLink();
@@ -8744,7 +8749,7 @@ if (!class_exists('TCPDF', false)) {
 				$j = 0;
 				for ($i = 0; $i < 256; ++$i) {
 					$t = $rc4[$i];
-					$j = ($j + $t + ord($k{$i})) % 256;
+					$j = ($j + $t + ord($k[$i])) % 256;
 					$rc4[$i] = $rc4[$j];
 					$rc4[$j] = $t;
 				}
@@ -8764,7 +8769,7 @@ if (!class_exists('TCPDF', false)) {
 				$rc4[$a] = $rc4[$b];
 				$rc4[$b] = $t;
 				$k = $rc4[($rc4[$a] + $rc4[$b]) % 256];
-				$out .= chr(ord($text{$i}) ^ $k);
+				$out .= chr(ord($text[$i]) ^ $k);
 			}
 			return $out;
 		}
@@ -9312,7 +9317,7 @@ if (!class_exists('TCPDF', false)) {
 		}
 
 		/**
-		 * Append a cubic Bézier curve to the current path. The curve shall extend from the current point to the point (x3, y3), using (x1, y1) and (x2, y2) as the Bézier control points.
+		 * Append a cubic BÃ©zier curve to the current path. The curve shall extend from the current point to the point (x3, y3), using (x1, y1) and (x2, y2) as the BÃ©zier control points.
 		 * The new current point shall be (x3, y3).
 		 * @param float $x1 Abscissa of control point 1.
 		 * @param float $y1 Ordinate of control point 1.
@@ -9328,7 +9333,7 @@ if (!class_exists('TCPDF', false)) {
 		}
 
 		/**
-		 * Append a cubic Bézier curve to the current path. The curve shall extend from the current point to the point (x3, y3), using the current point and (x2, y2) as the Bézier control points.
+		 * Append a cubic BÃ©zier curve to the current path. The curve shall extend from the current point to the point (x3, y3), using the current point and (x2, y2) as the BÃ©zier control points.
 		 * The new current point shall be (x3, y3).
 		 * @param float $x2 Abscissa of control point 2.
 		 * @param float $y2 Ordinate of control point 2.
@@ -9342,7 +9347,7 @@ if (!class_exists('TCPDF', false)) {
 		}
 
 		/**
-		 * Append a cubic Bézier curve to the current path. The curve shall extend from the current point to the point (x3, y3), using (x1, y1) and (x3, y3) as the Bézier control points.
+		 * Append a cubic BÃ©zier curve to the current path. The curve shall extend from the current point to the point (x3, y3), using (x1, y1) and (x3, y3) as the BÃ©zier control points.
 		 * The new current point shall be (x3, y3).
 		 * @param float $x1 Abscissa of control point 1.
 		 * @param float $y1 Ordinate of control point 1.
@@ -9363,7 +9368,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param float $y1 Ordinate of first point.
 		 * @param float $x2 Abscissa of second point.
 		 * @param float $y2 Ordinate of second point.
-		 * @param array $style Line style. Array like for {@link SetLineStyle SetLineStyle}. Default value: default line style (empty array).
+		 * @param array $style Line style. Array like for [@link SetLineStyle SetLineStyle]. Default value: default line style (empty array).
 		 * @access public
 		 * @since 1.0
 		 * @see SetLineWidth(), SetDrawColor(), SetLineStyle()
@@ -9390,7 +9395,7 @@ if (!class_exists('TCPDF', false)) {
 		 *	 <li>L, T, R, B or combinations: Line style of left, top, right or bottom border. Array like for {@link SetLineStyle SetLineStyle}.</li>
 		 * </ul>
 		 * If a key is not present or is null, not draws the border. Default value: default line style (empty array).
-		 * @param array $border_style Border style of rectangle. Array like for {@link SetLineStyle SetLineStyle}. Default value: default line style (empty array).
+		 * @param array $border_style Border style of rectangle. Array like for [@link SetLineStyle SetLineStyle]. Default value: default line style (empty array).
 		 * @param array $fill_color Fill color. Format: array(GREY) or array(R,G,B) or array(C,M,Y,K). Default value: default color (empty array).
 		 * @access public
 		 * @since 1.0
@@ -9446,7 +9451,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param float $x3 Abscissa of end point.
 		 * @param float $y3 Ordinate of end point.
 		 * @param string $style Style of rendering. See the getPathPaintOperator() function for more information.
-		 * @param array $line_style Line style of curve. Array like for {@link SetLineStyle SetLineStyle}. Default value: default line style (empty array).
+		 * @param array $line_style Line style of curve. Array like for [@link SetLineStyle SetLineStyle]. Default value: default line style (empty array).
 		 * @param array $fill_color Fill color. Format: array(GREY) or array(R,G,B) or array(C,M,Y,K). Default value: default color (empty array).
 		 * @access public
 		 * @see SetLineStyle()
@@ -9473,7 +9478,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param float $y0 Ordinate of start point.
 		 * @param float $segments An array of bezier descriptions. Format: array(x1, y1, x2, y2, x3, y3).
 		 * @param string $style Style of rendering. See the getPathPaintOperator() function for more information.
-		 * @param array $line_style Line style of curve. Array like for {@link SetLineStyle SetLineStyle}. Default value: default line style (empty array).
+		 * @param array $line_style Line style of curve. Array like for [@link SetLineStyle SetLineStyle]. Default value: default line style (empty array).
 		 * @param array $fill_color Fill color. Format: array(GREY) or array(R,G,B) or array(C,M,Y,K). Default value: default color (empty array).
 		 * @access public
 		 * @see SetLineStyle()
@@ -9504,12 +9509,12 @@ if (!class_exists('TCPDF', false)) {
 		 * @param float $x0 Abscissa of center point.
 		 * @param float $y0 Ordinate of center point.
 		 * @param float $rx Horizontal radius.
-		 * @param float $ry Vertical radius (if ry = 0 then is a circle, see {@link Circle Circle}). Default value: 0.
+		 * @param float $ry Vertical radius (if ry = 0 then is a circle, see [@link Circle Circle]). Default value: 0.
 		 * @param float $angle: Angle oriented (anti-clockwise). Default value: 0.
 		 * @param float $astart: Angle start of draw line. Default value: 0.
 		 * @param float $afinish: Angle finish of draw line. Default value: 360.
 		 * @param string $style Style of rendering. See the getPathPaintOperator() function for more information.
-		 * @param array $line_style Line style of ellipse. Array like for {@link SetLineStyle SetLineStyle}. Default value: default line style (empty array).
+		 * @param array $line_style Line style of ellipse. Array like for [@link SetLineStyle SetLineStyle]. Default value: default line style (empty array).
 		 * @param array $fill_color Fill color. Format: array(GREY) or array(R,G,B) or array(C,M,Y,K). Default value: default color (empty array).
 		 * @param integer $nc Number of curves used to draw a 90 degrees portion of ellipse.
 		 * @author Nicola Asuni
@@ -9540,7 +9545,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param float $xc Abscissa of center point.
 		 * @param float $yc Ordinate of center point.
 		 * @param float $rx Horizontal radius.
-		 * @param float $ry Vertical radius (if ry = 0 then is a circle, see {@link Circle Circle}). Default value: 0.
+		 * @param float $ry Vertical radius (if ry = 0 then is a circle, see [@link Circle Circle]). Default value: 0.
 		 * @param float $xang: Angle between the X-axis and the major axis of the ellipse. Default value: 0.
 		 * @param float $angs: Angle start of draw line. Default value: 0.
 		 * @param float $angf: Angle finish of draw line. Default value: 360.
@@ -9641,7 +9646,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param float $angstr: Angle start of draw line. Default value: 0.
 		 * @param float $angend: Angle finish of draw line. Default value: 360.
 		 * @param string $style Style of rendering. See the getPathPaintOperator() function for more information.
-		 * @param array $line_style Line style of circle. Array like for {@link SetLineStyle SetLineStyle}. Default value: default line style (empty array).
+		 * @param array $line_style Line style of circle. Array like for [@link SetLineStyle SetLineStyle]. Default value: default line style (empty array).
 		 * @param array $fill_color Fill color. Format: array(red, green, blue). Default value: default color (empty array).
 		 * @param integer $nc Number of curves used to draw a 90 degrees portion of circle.
 		 * @access public
@@ -9658,7 +9663,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param array $line_style Line style of polygon. Array with keys among the following:
 		 * <ul>
 		 *	 <li>all: Line style of all lines. Array like for {@link SetLineStyle SetLineStyle}.</li>
-		 *	 <li>0 to ($np - 1): Line style of each line. Array like for {@link SetLineStyle SetLineStyle}.</li>
+		 *	 <li>0 to ($np - 1): Line style of each line. Array like for [@link SetLineStyle SetLineStyle].</li>
 		 * </ul>
 		 * If a key is not present or is null, not draws the line. Default value is default line style (empty array).
 		 * @param array $fill_color Fill color. Format: array(GREY) or array(R,G,B) or array(C,M,Y,K). Default value: default color (empty array).
@@ -9677,7 +9682,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param array $line_style Line style of polygon. Array with keys among the following:
 		 * <ul>
 		 *	 <li>all: Line style of all lines. Array like for {@link SetLineStyle SetLineStyle}.</li>
-		 *	 <li>0 to ($np - 1): Line style of each line. Array like for {@link SetLineStyle SetLineStyle}.</li>
+		 *	 <li>0 to ($np - 1): Line style of each line. Array like for [@link SetLineStyle SetLineStyle].</li>
 		 * </ul>
 		 * If a key is not present or is null, not draws the line. Default value is default line style (empty array).
 		 * @param array $fill_color Fill color. Format: array(GREY) or array(R,G,B) or array(C,M,Y,K). Default value: default color (empty array).
@@ -9766,7 +9771,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param array $line_style Line style of polygon sides. Array with keys among the following:
 		 * <ul>
 		 *	 <li>all: Line style of all sides. Array like for {@link SetLineStyle SetLineStyle}.</li>
-		 *	 <li>0 to ($ns - 1): Line style of each side. Array like for {@link SetLineStyle SetLineStyle}.</li>
+		 *	 <li>0 to ($ns - 1): Line style of each side. Array like for [@link SetLineStyle SetLineStyle].</li>
 		 * </ul>
 		 * If a key is not present or is null, not draws the side. Default value is default line style (empty array).
 		 * @param array $fill_color Fill color. Format: array(red, green, blue). Default value: default color (empty array).
@@ -9778,7 +9783,7 @@ if (!class_exists('TCPDF', false)) {
 		 *	 <li>CNZ: Clipping mode (using the even-odd rule to determine which regions lie inside the clipping path).</li>
 		 *	 <li>CEO: Clipping mode (using the nonzero winding number rule to determine which regions lie inside the clipping path).</li>
 		 * </ul>
-		 * @param array $circle_outLine_style Line style of inscribed circle (if draws). Array like for {@link SetLineStyle SetLineStyle}. Default value: default line style (empty array).
+		 * @param array $circle_outLine_style Line style of inscribed circle (if draws). Array like for [@link SetLineStyle SetLineStyle]. Default value: default line style (empty array).
 		 * @param array $circle_fill_color Fill color of inscribed circle (if draws). Format: array(red, green, blue). Default value: default color (empty array).
 		 * @access public
 		 * @since 2.1.000 (2008-01-08)
@@ -9826,7 +9831,7 @@ if (!class_exists('TCPDF', false)) {
 		 *	 <li>CNZ: Clipping mode (using the even-odd rule to determine which regions lie inside the clipping path).</li>
 		 *	 <li>CEO: Clipping mode (using the nonzero winding number rule to determine which regions lie inside the clipping path).</li>
 		 * </ul>
-		 * @param array $circle_outLine_style Line style of inscribed circle (if draws). Array like for {@link SetLineStyle SetLineStyle}. Default value: default line style (empty array).
+		 * @param array $circle_outLine_style Line style of inscribed circle (if draws). Array like for [@link SetLineStyle SetLineStyle]. Default value: default line style (empty array).
 		 * @param array $circle_fill_color Fill color of inscribed circle (if draws). Format: array(red, green, blue). Default value: default color (empty array).
 		 * @access public
 		 * @since 2.1.000 (2008-01-08)
@@ -9868,7 +9873,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param float $r the radius of the circle used to round off the corners of the rectangle.
 		 * @param string $round_corner Draws rounded corner or not. String with a 0 (not rounded i-corner) or 1 (rounded i-corner) in i-position. Positions are, in order and begin to 0: top left, top right, bottom right and bottom left. Default value: all rounded corner ("1111").
 		 * @param string $style Style of rendering. See the getPathPaintOperator() function for more information.
-		 * @param array $border_style Border style of rectangle. Array like for {@link SetLineStyle SetLineStyle}. Default value: default line style (empty array).
+		 * @param array $border_style Border style of rectangle. Array like for [@link SetLineStyle SetLineStyle]. Default value: default line style (empty array).
 		 * @param array $fill_color Fill color. Format: array(GREY) or array(R,G,B) or array(C,M,Y,K). Default value: default color (empty array).
 		 * @access public
 		 * @since 2.1.000 (2008-01-08)
@@ -9887,7 +9892,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param float $ry the y-axis radius of the ellipse used to round off the corners of the rectangle.
 		 * @param string $round_corner Draws rounded corner or not. String with a 0 (not rounded i-corner) or 1 (rounded i-corner) in i-position. Positions are, in order and begin to 0: top left, top right, bottom right and bottom left. Default value: all rounded corner ("1111").
 		 * @param string $style Style of rendering. See the getPathPaintOperator() function for more information.
-		 * @param array $border_style Border style of rectangle. Array like for {@link SetLineStyle SetLineStyle}. Default value: default line style (empty array).
+		 * @param array $border_style Border style of rectangle. Array like for [@link SetLineStyle SetLineStyle]. Default value: default line style (empty array).
 		 * @param array $fill_color Fill color. Format: array(GREY) or array(R,G,B) or array(C,M,Y,K). Default value: default color (empty array).
 		 * @access public
 		 * @since 4.9.019 (2010-04-22)
@@ -10730,7 +10735,7 @@ if (!class_exists('TCPDF', false)) {
 		 * Adds a javascript
 		 * @param string $script Javascript code
 		 * @access public
-		 * @author Johannes Güntert, Nicola Asuni
+		 * @author Johannes GÃ¼ntert, Nicola Asuni
 		 * @since 2.1.002 (2008-02-12)
 		 */
 		public function IncludeJS($script) {
@@ -10755,7 +10760,7 @@ if (!class_exists('TCPDF', false)) {
 		/**
 		 * Create a javascript PDF string.
 		 * @access protected
-		 * @author Johannes Güntert, Nicola Asuni
+		 * @author Johannes GÃ¼ntert, Nicola Asuni
 		 * @since 2.1.002 (2008-02-12)
 		 */
 		protected function _putjavascript() {
@@ -11926,7 +11931,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @since 1.4
 		 * @see getAliasNbPages(), PageNo(), Footer()
 		 */
-		public function AliasNbPages($alias='{nb}') {
+		public function AliasNbPages($alias='[nb]') {
 			$this->AliasNbPages = $alias;
 		}
 
@@ -11953,7 +11958,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @since 4.5.000 (2009-01-02)
 		 * @see getAliasNbPages(), PageNo(), Footer()
 		 */
-		public function AliasNumPage($alias='{pnb}') {
+		public function AliasNumPage($alias='[pnb]') {
 			//Define an alias for total number of pages
 			$this->AliasNumPage = $alias;
 		}
@@ -12445,7 +12450,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param array $col1 first color (Grayscale, RGB or CMYK components).
 		 * @param array $col2 second color (Grayscale, RGB or CMYK components).
 		 * @param array $coords array of the form (x1, y1, x2, y2) which defines the gradient vector (see linear_gradient_coords.jpg). The default value is from left to right (x1=0, y1=0, x2=1, y2=0).
-		 * @author Andreas Würmser, Nicola Asuni
+		 * @author Andreas WÃ¼rmser, Nicola Asuni
 		 * @since 3.1.000 (2008-06-09)
 		 * @access public
 		 */
@@ -12463,7 +12468,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param array $col1 first color (Grayscale, RGB or CMYK components).
 		 * @param array $col2 second color (Grayscale, RGB or CMYK components).
 		 * @param array $coords array of the form (fx, fy, cx, cy, r) where (fx, fy) is the starting point of the gradient with color1, (cx, cy) is the center of the circle with color2, and r is the radius of the circle (see radial_gradient_coords.jpg). (fx, fy) should be inside the circle, otherwise some areas will not be defined.
-		 * @author Andreas Würmser, Nicola Asuni
+		 * @author Andreas WÃ¼rmser, Nicola Asuni
 		 * @since 3.1.000 (2008-06-09)
 		 * @access public
 		 */
@@ -12486,7 +12491,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param array $coords_min minimum value used by the coordinates. If a coordinate's value is smaller than this it will be cut to coords_min. default: 0
 		 * @param array $coords_max maximum value used by the coordinates. If a coordinate's value is greater than this it will be cut to coords_max. default: 1
 		 * @param boolean $antialias A flag indicating whether to filter the shading function to prevent aliasing artifacts.
-		 * @author Andreas Würmser, Nicola Asuni
+		 * @author Andreas WÃ¼rmser, Nicola Asuni
 		 * @since 3.1.000 (2008-06-09)
 		 * @access public
 		 */
@@ -12571,7 +12576,7 @@ if (!class_exists('TCPDF', false)) {
 		 * @param float $y ordinate of the top left corner of the rectangle.
 		 * @param float $w width of the rectangle.
 		 * @param float $h height of the rectangle.
-		 * @author Andreas Würmser, Nicola Asuni
+		 * @author Andreas WÃ¼rmser, Nicola Asuni
 		 * @since 3.1.000 (2008-06-09)
 		 * @access protected
 		 */
@@ -13077,7 +13082,7 @@ if (!class_exists('TCPDF', false)) {
 			$cnt = count($lines);
 			for ($i=0; $i < $cnt; ++$i) {
 				$line = $lines[$i];
-				if (($line == '') OR ($line{0} == '%')) {
+				if (($line == '') OR ($line[0] == '%')) {
 					continue;
 				}
 				$len = strlen($line);
@@ -13127,7 +13132,7 @@ if (!class_exists('TCPDF', false)) {
 					case 'V':
 					case 'L':
 					case 'C': {
-						$line{$len-1} = strtolower($cmd);
+						$line[$len-1] = strtolower($cmd);
 						$this->_out($line);
 						break;
 					}
@@ -13872,7 +13877,7 @@ if (!class_exists('TCPDF', false)) {
 					$tagname = strtolower($tag[1]);
 					// check if we are inside a table header
 					if ($tagname == 'thead') {
-						if ($element{0} == '/') {
+						if ($element[0] == '/') {
 							$thead = false;
 						} else {
 							$thead = true;
@@ -13887,7 +13892,7 @@ if (!class_exists('TCPDF', false)) {
 					} else {
 						$dom[$key]['block'] = false;
 					}
-					if ($element{0} == '/') {
+					if ($element[0] == '/') {
 						// *** closing html tag
 						$dom[$key]['opening'] = false;
 						$dom[$key]['parent'] = end($level);
@@ -14077,10 +14082,10 @@ if (!class_exists('TCPDF', false)) {
 								}
 							}
 							// font style
-							if (isset($dom[$key]['style']['font-weight']) AND (strtolower($dom[$key]['style']['font-weight']{0}) == 'b')) {
+							if (isset($dom[$key]['style']['font-weight']) AND (strtolower($dom[$key]['style']['font-weight'][0]) == 'b')) {
 								$dom[$key]['fontstyle'] .= 'B';
 							}
-							if (isset($dom[$key]['style']['font-style']) AND (strtolower($dom[$key]['style']['font-style']{0}) == 'i')) {
+							if (isset($dom[$key]['style']['font-style']) AND (strtolower($dom[$key]['style']['font-style'][0]) == 'i')) {
 								$dom[$key]['fontstyle'] .= 'I';
 							}
 							// font color
@@ -14097,13 +14102,13 @@ if (!class_exists('TCPDF', false)) {
 								foreach ($decors as $dec) {
 									$dec = trim($dec);
 									if (!$this->empty_string($dec)) {
-										if ($dec{0} == 'u') {
+										if ($dec[0] == 'u') {
 											// underline
 											$dom[$key]['fontstyle'] .= 'U';
-										} elseif ($dec{0} == 'l') {
+										} elseif ($dec[0] == 'l') {
 											// line-trough
 											$dom[$key]['fontstyle'] .= 'D';
-										} elseif ($dec{0} == 'o') {
+										} elseif ($dec[0] == 'o') {
 											// overline
 											$dom[$key]['fontstyle'] .= 'O';
 										}
@@ -14120,7 +14125,7 @@ if (!class_exists('TCPDF', false)) {
 							}
 							// check for text alignment
 							if (isset($dom[$key]['style']['text-align'])) {
-								$dom[$key]['align'] = strtoupper($dom[$key]['style']['text-align']{0});
+								$dom[$key]['align'] = strtoupper($dom[$key]['style']['text-align'][0]);
 							}
 							// check for border attribute
 							if (isset($dom[$key]['style']['border'])) {
@@ -14167,9 +14172,9 @@ if (!class_exists('TCPDF', false)) {
 							// font size
 							if (isset($dom[$key]['attribute']['size'])) {
 								if ($key > 0) {
-									if ($dom[$key]['attribute']['size']{0} == '+') {
+									if ($dom[$key]['attribute']['size'][0] == '+') {
 										$dom[$key]['fontsize'] = $dom[($dom[$key]['parent'])]['fontsize'] + intval(substr($dom[$key]['attribute']['size'], 1));
-									} elseif ($dom[$key]['attribute']['size']{0} == '-') {
+									} elseif ($dom[$key]['attribute']['size'][0] == '-') {
 										$dom[$key]['fontsize'] = $dom[($dom[$key]['parent'])]['fontsize'] - intval(substr($dom[$key]['attribute']['size'], 1));
 									} else {
 										$dom[$key]['fontsize'] = intval($dom[$key]['attribute']['size']);
@@ -14206,8 +14211,8 @@ if (!class_exists('TCPDF', false)) {
 						if (($dom[$key]['value'] == 'pre') OR ($dom[$key]['value'] == 'tt')) {
 							$dom[$key]['fontname'] = $this->default_monospaced_font;
 						}
-						if (($dom[$key]['value']{0} == 'h') AND (intval($dom[$key]['value']{1}) > 0) AND (intval($dom[$key]['value']{1}) < 7)) {
-							$headsize = (4 - intval($dom[$key]['value']{1})) * 2;
+						if (($dom[$key]['value'][0] == 'h') AND (intval($dom[$key]['value'][1]) > 0) AND (intval($dom[$key]['value'][1]) < 7)) {
+							$headsize = (4 - intval($dom[$key]['value'][1])) * 2;
 							$dom[$key]['fontsize'] = $dom[0]['fontsize'] + $headsize;
 							$dom[$key]['fontstyle'] .= 'B';
 						}
@@ -14260,7 +14265,7 @@ if (!class_exists('TCPDF', false)) {
 						}
 						// check for text alignment
 						if (isset($dom[$key]['attribute']['align']) AND (!$this->empty_string($dom[$key]['attribute']['align'])) AND ($dom[$key]['value'] !== 'img')) {
-							$dom[$key]['align'] = strtoupper($dom[$key]['attribute']['align']{0});
+							$dom[$key]['align'] = strtoupper($dom[$key]['attribute']['align'][0]);
 						}
 						// check for text rendering mode (the following attributes do not exist in HTML)
 						if (isset($dom[$key]['attribute']['stroke'])) {
@@ -14810,7 +14815,7 @@ if (!class_exists('TCPDF', false)) {
 										if (($stroffset !== false) AND ($stroffset <= $strpiece[2][1])) {
 											// set offset to the end of string section
 											$offset = strpos($pmid, ')]', $stroffset);
-											while (($offset !== false) AND ($pmid{($offset - 1)} == '\\')) {
+											while (($offset !== false) AND ($pmid[($offset - 1)] == '\\')) {
 												$offset = strpos($pmid, ')]', ($offset + 1));
 											}
 											if ($offset === false) {
@@ -15586,13 +15591,13 @@ if (!class_exists('TCPDF', false)) {
 							foreach ($decors as $dec) {
 								$dec = trim($dec);
 								if (!$this->empty_string($dec)) {
-									if ($dec{0} == 'u') {
+									if ($dec[0] == 'u') {
 										// underline
 										$this->HREF['style'] .= 'U';
-									} elseif ($dec{0} == 'l') {
+									} elseif ($dec[0] == 'l') {
 										// line-trough
 										$this->HREF['style'] .= 'D';
-									} elseif ($dec{0} == 'o') {
+									} elseif ($dec[0] == 'o') {
 										// overline
 										$this->HREF['style'] .= 'O';
 									}
@@ -15660,7 +15665,7 @@ if (!class_exists('TCPDF', false)) {
 						$imglink = '';
 						if (isset($this->HREF['url']) AND !$this->empty_string($this->HREF['url'])) {
 							$imglink = $this->HREF['url'];
-							if ($imglink{0} == '#') {
+							if ($imglink[0] == '#') {
 								// convert url to internal link
 								$page = intval(substr($imglink, 1));
 								$imglink = $this->AddLink();
@@ -17602,9 +17607,9 @@ if (!class_exists('TCPDF', false)) {
 					$pagenum = $outline['p'];
 				} else {
 					// placemark to be replaced with the correct number
-					$pagenum = '{#'.($outline['p']).'}';
+					$pagenum = '[#'.($outline['p']).']';
 					if (($this->CurrentFont['type'] == 'TrueTypeUnicode') OR ($this->CurrentFont['type'] == 'cidfont0')) {
-						$pagenum = '{'.$pagenum.'}';
+						$pagenum = '['.$pagenum.']';
 					}
 				}
 				$numwidth = $this->GetStringWidth($pagenum);
@@ -17639,10 +17644,10 @@ if (!class_exists('TCPDF', false)) {
 					$temppage = $this->getPageBuffer($p);
 					for ($n = 1; $n <= $this->numpages; ++$n) {
 						// update page numbers
-						$k = '{#'.$n.'}';
-						$ku = '{'.$k.'}';
+						$k = '[#'.$n.']';
+						$ku = '['.$k.']';
 						$alias_a = $this->_escape($k);
-						$alias_au = $this->_escape('{'.$k.'}');
+						$alias_au = $this->_escape('['.$k.']');
 						if ($this->isunicode) {
 							$alias_b = $this->_escape($this->UTF8ToLatin1($k));
 							$alias_bu = $this->_escape($this->UTF8ToLatin1($ku));
@@ -17713,9 +17718,9 @@ if (!class_exists('TCPDF', false)) {
 					$pagenum = $outline['p'];
 				} else {
 					// placemark to be replaced with the correct number
-					$pagenum = '{#'.($outline['p']).'}';
+					$pagenum = '[#'.($outline['p']).']';
 					if (($this->CurrentFont['type'] == 'TrueTypeUnicode') OR ($this->CurrentFont['type'] == 'cidfont0')) {
-						$pagenum = '{'.$pagenum.'}';
+						$pagenum = '['.$pagenum.']';
 					}
 				}
 				// get HTML template
@@ -17740,10 +17745,10 @@ if (!class_exists('TCPDF', false)) {
 					$temppage = $this->getPageBuffer($p);
 					for ($n = 1; $n <= $this->numpages; ++$n) {
 						// update page numbers
-						$k = '{#'.$n.'}';
-						$ku = '{'.$k.'}';
+						$k = '[#'.$n.']';
+						$ku = '['.$k.']';
 						$alias_a = $this->_escape($k);
-						$alias_au = $this->_escape('{'.$k.'}');
+						$alias_au = $this->_escape('['.$k.']');
 						if ($this->isunicode) {
 							$alias_b = $this->_escape($this->UTF8ToLatin1($k));
 							$alias_bu = $this->_escape($this->UTF8ToLatin1($ku));
@@ -18073,12 +18078,12 @@ if (!class_exists('TCPDF', false)) {
 			}
 			$word_string = $this->UTF8ArrSubString($word);
 			// some words will be returned as-is
-			$pattern = '/^([a-zA-Z0-9_\.\-]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/';
+			$pattern = '/^([a-zA-Z0-9_\.\-]+)@((\[[0-9][1,3]\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/';
 			if (preg_match($pattern, $word_string) > 0) {
 				// email
 				return $word;
 			}
-			$pattern = '/(([a-zA-Z0-9\-]+\.)?)((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/';
+			$pattern = '/(([a-zA-Z0-9\-]+\.)?)((\[[0-9][1,3]\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/';
 			if (preg_match($pattern, $word_string) > 0) {
 				// URL
 				return $word;
@@ -19196,7 +19201,7 @@ if (!class_exists('TCPDF', false)) {
 						}
 						break;
 					}
-					case 'Q': { // quadratic Bézier curveto
+					case 'Q': { // quadratic BÃ©zier curveto
 						foreach ($params as $ck => $cp) {
 							$params[$ck] = $cp;
 							if ((($ck + 1) % 4) == 0) {
@@ -19222,7 +19227,7 @@ if (!class_exists('TCPDF', false)) {
 						}
 						break;
 					}
-					case 'T': { // shorthand/smooth quadratic Bézier curveto
+					case 'T': { // shorthand/smooth quadratic BÃ©zier curveto
 						foreach ($params as $ck => $cp) {
 							$params[$ck] = $cp;
 							if (($ck % 2) != 0) {
@@ -19703,11 +19708,11 @@ if (!class_exists('TCPDF', false)) {
 						$this->SVGTransform($tm);
 						$obstyle = $this->setSVGStyles($svgstyle, $prev_svgstyle, $x, $y, $w, $h);
 						// fix image path
-						if (!$this->empty_string($this->svgdir) AND (($img{0} == '.') OR (basename($img) == $img))) {
+						if (!$this->empty_string($this->svgdir) AND (($img[0] == '.') OR (basename($img) == $img))) {
 							// replace relative path with full server path
 							$img = $this->svgdir.'/'.$img;
 						}
-						if (($img{0} == '/') AND ($_SERVER['DOCUMENT_ROOT'] != '/')) {
+						if (($img[0] == '/') AND ($_SERVER['DOCUMENT_ROOT'] != '/')) {
 							$findroot = strpos($img, $_SERVER['DOCUMENT_ROOT']);
 							if (($findroot === false) OR ($findroot > 1)) {
 								// replace relative path with full server path
@@ -19816,3 +19821,4 @@ if (!class_exists('TCPDF', false)) {
 // END OF FILE
 //============================================================+
 ?>
+

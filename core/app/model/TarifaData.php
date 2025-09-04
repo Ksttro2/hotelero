@@ -2,14 +2,15 @@
 class TarifaData {
 	public static $tablename = "tarifa";
 
-	public function TarifaData(){
+	public function __construct(){
 		$this->nombre = "";
 		$this->fecha_creada = "NOW()";
 	}
+	public function TarifaData(){ $this->__construct(); }
 
 	public function add(){
 		$sql = "insert into tarifa (nombre) ";
-		$sql .= "value (\"$this->nombre\")";
+		$sql .= "values (\"$this->nombre\")";
 		Executor::doit($sql);
 	}
 

@@ -5,10 +5,7 @@
 
 define("ROOT", dirname(__FILE__));
 
-$debug= true;
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+$debug= false; // modo de prueba desactivado
 if($debug){
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
@@ -21,8 +18,8 @@ ob_start();
 session_start(); 
 Core::$root="";
 
-// si quieres que se muestre las consultas SQL debes decomentar la siguiente linea
-// Core::$debug_sql = true;
+// si quieres que se muestre las consultas SQL habilita la siguiente linea
+Core::$debug_sql = false;
 
 $lb = new Lb();
 $lb->start();

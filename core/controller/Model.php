@@ -20,10 +20,11 @@ class Model {
 		return Core::$root."core/app/model/".$modelname.".php";
 	}
 
-	public static function many($query,$aclass){
-		$cnt = 0;
-		$array = array();
-		while($r = $query->fetch_array()){
+    public static function many($query,$aclass){
+        $cnt = 0;
+        $array = array();
+        if(!$query){ return $array; }
+        while($r = $query->fetch_array()){
 			$array[$cnt] = new $aclass;
 			$cnt2=1;
 			foreach ($r as $key => $v) {
@@ -37,11 +38,12 @@ class Model {
 		return $array;
 	}
 	//////////////////////////////////
-	public static function one($query,$aclass){
-		$cnt = 0;
-		$found = null;
-		$data = new $aclass;
-		while($r = $query->fetch_array()){
+    public static function one($query,$aclass){
+        $cnt = 0;
+        $found = null;
+        if(!$query){ return $found; }
+        $data = new $aclass;
+        while($r = $query->fetch_array()){
 			$cnt=1;
 			foreach ($r as $key => $v) {
 				if($cnt>0 && $cnt%2==0){ 

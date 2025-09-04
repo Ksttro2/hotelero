@@ -9,7 +9,7 @@
 
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-        <title>Hotel L&R </title>
+        <title>Hotel Plata </title>
         <link rel="icon" type="image/ico" href="assets/images/icono.jpg" />
         <meta name="description" content="">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -108,7 +108,7 @@
                      <div class="branding">
                         <a class="brand" href="./">
 
-                        <span><strong style="width: 50%; text-align: center">HOTEL L&R</strong></span>
+                        <span><strong style="width: 50%; text-align: center">HOTEL Plata</strong></span>
                         </a>
                         <a href="#" class="offcanvas-toggle visible-xs-inline"><i class="fa fa-bars"></i></a>
                     </div>
@@ -210,17 +210,18 @@
                                         ================= NAVIGATION Content ===================
                                         ==================================================== -->
                                         <ul id="navigation">
-                                            <li class="<?php if($_GET['view']=='reserva'){ echo 'active';} ?>"><a href="./?view=reserva"><i class="fa fa-calendar"></i> <span>Reserva</span></a></li>
-                                            <li class="<?php if($_GET['view']=='recepcion'){ echo 'active';} ?>">
+                                            <li class="<?php if(isset($_GET['view']) && $_GET['view']=='reserva'){ echo 'active';} ?>"><a href="./?view=reserva"><i class="fa fa-calendar"></i> <span>Reserva</span></a></li>
+                                            <li class="<?php if(isset($_GET['view']) && $_GET['view']=='recepcion'){ echo 'active';} ?>">
                                                 <a href="index.php?view=recepcion"><i class="fa fa-sign-in"></i> <span>Recepción</span><span class="badge bg-lightred">1</span></a>
                                                
                                             </li>  
-                                            <li class="<?php if($_GET['view']=='productos' or $_GET['view']=='venta' ){ echo 'active';} ?>">
+                                            <li class="<?php if(isset($_GET['view']) && ($_GET['view']=='productos' or $_GET['view']=='venta' or $_GET['view']=='ajuste_stock')){ echo 'active';} ?>">
                                                 <a role="button" tabindex="0"><i class="fa fa-arrow-circle-right"></i> <span>Punto de venta</span></a>
                                                 <ul>
                                                     
                                                     <li><a href="./?view=venta"><i class="fa fa-caret-right"></i> Vender</a></li>
                                                     <li><a href="./?view=productos"><i class="fa fa-caret-right"></i> Productos</a></li>
+                                                    <li><a href="./?view=ajuste_stock"><i class="fa fa-caret-right"></i> Ajuste de stock</a></li>
                                                      <li><a href="./?view=pre_reporte_rango_producto"><i class="fa fa-caret-right"></i> Reporte por rango productos</a></li>
                                                     <!--
                                                     <li><a href="./?view=proveedores"><i class="fa fa-caret-right"></i> Proveedores</a></li>
@@ -228,7 +229,7 @@
                                                 </ul>  
                                             </li>
 
-                                            <li class="<?php if($_GET['view']=='kardex' or $_GET['view']=='compra' or $_GET['view']=='lista_compra'  ){ echo 'active';} ?> ">
+                                            <li class="<?php if(isset($_GET['view']) && ($_GET['view']=='kardex' or $_GET['view']=='compra' or $_GET['view']=='lista_compra')){ echo 'active';} ?> ">
                                                 <a role="button" tabindex="0"><i class="fa fa-edit"></i> <span>Inventario</span></a>
                                                 <ul>
                                                     <li><a href="./?view=kardex"><i class="fa fa-caret-right"></i> Kardex</a></li>
@@ -236,17 +237,21 @@
                                                 </ul>
                                             </li>
                                             
-                                            <li class="<?php if($_GET['view']=='apertura_caja'){ echo 'active';} ?>">
+                                            <li class="<?php if(isset($_GET['view']) && ($_GET['view']=='apertura_caja' || $_GET['view']=='cierre' || $_GET['view']=='resumen_general')){ echo 'active';} ?>">
                                                 <a role="button" tabindex="0"><i class="fa fa-cube"></i> <span>Módulo caja</span></a>
                                                 <ul>
                                                     <li><a href="./?view=apertura_caja"><i class="fa fa-caret-right"></i> Apertura caja</a></li>
                                                     <li><a href="./?view=cierre_caja"><i class="fa fa-caret-right"></i> Cierre caja</a></li>
                                                     <li><a href="./?view=reporte_caja"><i class="fa fa-caret-right"></i> Resumen liquidación</a></li>
+                                                    <li><a href="./?view=cierre"><i class="fa fa-caret-right"></i> Resumen de cierre</a></li>
+                                                    <?php if(isset($_SESSION['user_id'])){ $uu = UserData::getById($_SESSION['user_id']); if($uu && intval($uu->is_admin)==1){ ?>
+                                                    <li><a href="./?view=resumen_general"><i class="fa fa-caret-right"></i> Resumen general (Admin)</a></li>
+                                                    <?php } } ?>
                                                 </ul>
                                             </li> 
 
 
-                                            <li class="<?php if($_GET['view']=='egreso' or $_GET['view']=='egresos' or $_GET['view']=='reporte_gasto'){ echo 'active';} ?>">
+                                            <li class="<?php if(isset($_GET['view']) && ($_GET['view']=='egreso' or $_GET['view']=='egresos' or $_GET['view']=='reporte_gasto')){ echo 'active';} ?>">
                                               <a role="button" tabindex="0"><i class="fa fa-table"></i> <span>Egresos</span> </a>
                                               <ul>
                                                 <li><a href="index.php?view=egreso"><i class="fa fa-table"></i> <span>Nuevo egreso</span></a></li>
@@ -295,6 +300,8 @@
 
                                                 <li><a href="./?view=reporte_diario"><i class="fa fa-caret-right"></i> Reporte diario</a></li>
                                                 <li><a href="./?view=reporte_user"><i class="fa fa-caret-right"></i> Reporte Recepcionista</a></li>
+                                                <li><a href="./?view=reporte_ventas_hist"><i class="fa fa-caret-right"></i> Ventas históricas</a></li>
+                                                <li><a href="./?view=cierres_caja"><i class="fa fa-caret-right"></i> Cierres de caja</a></li>
                                                 <li><a href="./?view=reporte_estado"><i class="fa fa-caret-right"></i> Reporte estado habitación</a></li>
 
                                               </ul>
@@ -424,7 +431,7 @@
                         <?php }
                         ?>
 
-                                    <center><h1><b>HOTEL L&R</b></h1><br><?php if($logo!=''){ ?><img width="50%" src="img/<?php echo $logo; ?>"><?php }; ?></center>
+                                    <center><h1><b>HOTEL Plata</b></h1><br><?php if($logo!=''){ ?><img width="50%" src="img/<?php echo $logo; ?>"><?php }; ?></center>
 
 
                                 </div>
@@ -488,6 +495,8 @@
 <script src="assets/js/vendor/jquery/jquery-1.11.2.min.js"></script>
 
         <?php }?>
+        <!-- SweetAlert2 -->
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         
  

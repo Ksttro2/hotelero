@@ -37,14 +37,14 @@ td    { vertical-align: top; }
 }
 
 .tr{
-    style="color: black; background-color: #d2d6de;"
+    color: #000;
+    background-color: #d2d6de;
 }
 .contenido{
     width: 100%; border: none; background-color: white; padding: 2mm;border-collapse:collapse; border: none;
 }
 
 table.page_footer {width: 100%; border: none; background-color: white; padding: 2mm;border-collapse:collapse; border: none;}
-}
 
 .contenido {    
     font-size: 12px;    margin: 0px;     width: 480px; text-align: left;    border-collapse: collapse; }
@@ -66,7 +66,7 @@ tr:hover td { background: #d0dafd; color: #339; }
      $hora = date("H:i:s");
                     
 ?>
-<?php $caja=CajaData::getById($_GET['id']); ?>
+<?php $caja=CajaData::getById($_GET['id']); if(!$caja){ echo '<h3>Caja no encontrada.</h3>'; return; } ?>
 <page backtop="15mm" backbottom="28mm" backleft="5mm" backright="5mm" style="font-size: 12pt; font-family: arial" >
         <page_footer>
         <table class="page_footer" style="padding-bottom:10px;">
@@ -105,7 +105,7 @@ tr:hover td { background: #d0dafd; color: #339; }
   
         <tr>
             
-            <td  style="width: 60%; text-align: center"> <img style="width: 20%;" src="../../img/logo.jpg" alt="Residencial Biondi"><br /></td>
+            <td  style="width: 60%; text-align: center"> <img style="width: 20%;" src="../../img/Logo.jpg" alt="Logo"><br /></td>
             
             <td  style="width: 40%; text-align: center;border:black 1px solid;"><br><b><?php echo $caja->fecha_apertura.' - '.$caja->fecha_cierre; ?></b></td>
             

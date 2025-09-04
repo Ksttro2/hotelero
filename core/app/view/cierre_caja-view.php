@@ -26,7 +26,7 @@
               <!-- /.box-tools -->
             </div>
             <!-- /.box-header -->
-            <form method="post"  action="index.php?view=addcierre_caja">
+            <form method="post"  action="index.php?view=addcierre_caja" id="form-cierre-caja">
               <div class="tile-body p-0" style="text-align: left;">
 
                 <table>
@@ -45,11 +45,22 @@
                                                     if(count($montos_sin_cerrar)>0){
 
                                                       foreach($montos_sin_cerrar as $monto_sin_cerrar):
-                                                        $total_sin_cerrar=(($monto_sin_cerrar->precio*$monto_sin_cerrar->cant_noche)+$monto_sin_cerrar->total)+$total_sin_cerrar;
+                                                        $ab = isset($monto_sin_cerrar->dinero_dejado)? floatval($monto_sin_cerrar->dinero_dejado):0;
+                                                        $total_sin_cerrar=(max(0, ($monto_sin_cerrar->precio*$monto_sin_cerrar->cant_noche)-$ab) + $monto_sin_cerrar->total)+$total_sin_cerrar;
                                                       endforeach;
 
                                                     }
                                               ?> 
+
+                                              <?php // Abonos de reservas (dinero_dejado)
+                                              $reservas_abonos = ProcesoData::getReservasAbonadasCaja($caja_abierta->id);
+                                              $total_abonos_reserva = 0;
+                                              if(count($reservas_abonos)>0){
+                                                foreach($reservas_abonos as $r):
+                                                  $total_abonos_reserva += floatval($r->dinero_dejado);
+                                                endforeach;
+                                              }
+                                              ?>
 
 
                                               <?php  
@@ -137,7 +148,7 @@
                       <input type="hidden" name="fecha_apertura" value="<?php echo $caja_abierta->fecha_apertura; ?>">
                       <input type="hidden" name="fecha_cierre" value="<?php echo $fecha_completo; ?>">
                       <input type="hidden" name="monto_apertura" value="<?php echo $caja_abierta->monto_apertura; ?>">
-                      <input type="hidden" name="monto_cierre" value="<?php echo ($total_sin_cerrar+$subtotal3)-$total_sin_cerrar_egreso; ?>">
+                      <input type="hidden" name="monto_cierre" value="<?php echo ($total_sin_cerrar + $subtotal3 + $total_abonos_reserva) - $total_sin_cerrar_egreso; ?>">
                       <input type="hidden" name="id_caja" value="<?php echo $caja_abierta->id; ?>">
                       <?php if($_SESSION['user_id']==$caja_abierta->id_usuario){ ?>
                       <input type="submit" class="btn btn-sm btn-warning btn-flat pull-right" value="Cerrar caja" >
@@ -283,5 +294,28 @@
     $(".select2").select2();
 
 
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function(){
+    var form = document.getElementById('form-cierre-caja');
+    if(!form) return;
+    form.addEventListener('submit', function(e){
+      if(window.Swal){
+        e.preventDefault();
+        Swal.fire({
+          icon: 'warning',
+          title: 'Cerrar caja',
+          text: '¿Seguro que deseas cerrar la caja actual?',
+          showCancelButton: true,
+          confirmButtonText: 'Sí, cerrar',
+          cancelButtonText: 'Cancelar'
+        }).then(function(result){
+          if(result.isConfirmed){
+            form.submit();
+          }
+        });
+      }
+    });
   });
 </script>

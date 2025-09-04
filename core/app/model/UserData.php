@@ -4,7 +4,7 @@ class UserData {
 
 
 
-	public function Userdata(){
+	public function __construct(){
 		$this->name = "";
 		$this->lastname = "";
 		$this->email = "";
@@ -12,10 +12,11 @@ class UserData {
 		$this->password = "";
 		$this->created_at = "NOW()";
 	}
+	public function Userdata(){ $this->__construct(); }
 
 	public function add(){
 		$sql = "insert into user (name,lastname,username,email,is_admin,password,created_at) ";
-		$sql .= "value (\"$this->name\",\"$this->lastname\",\"$this->username\",\"$this->email\",\"$this->is_admin\",\"$this->password\",$this->created_at)";
+		$sql .= "values (\"$this->name\",\"$this->lastname\",\"$this->username\",\"$this->email\",\"$this->is_admin\",\"$this->password\",$this->created_at)";
 		Executor::doit($sql);
 	}
 

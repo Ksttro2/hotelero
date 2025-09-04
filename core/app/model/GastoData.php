@@ -2,18 +2,19 @@
 class GastoData {
 	public static $tablename = "gasto";
 
-	public function GastoData(){
+	public function __construct(){
 		$this->descripcion = "";
 		$this->precio = "";
 		$this->fecha = "";
 		$this->hora = "";
 	}
+	public function GastoData(){ $this->__construct(); }
 
 	public function getUsuario(){ return UserData::getById($this->id_usuario);}
 
 	public function add(){
 		$sql = "insert into gasto (descripcion,precio,id_usuario,fecha,hora,id_caja,fecha_creacion) ";
-		$sql .= "value (\"$this->descripcion\",\"$this->precio\",$this->id_usuario,\"$this->fecha\",\"$this->hora\",\"$this->id_caja\",NOW())";
+		$sql .= "values (\"$this->descripcion\",\"$this->precio\",$this->id_usuario,\"$this->fecha\",\"$this->hora\",\"$this->id_caja\",NOW())";
 		return Executor::doit($sql);
 	}
 

@@ -62,7 +62,7 @@
             </div>
             <?php 
             $configuracion = ConfiguracionData::getAllConfiguracion(); 
-            if(array($configuracion)>0){ 
+            if($configuracion){ 
               $nombre=$configuracion->nombre;
               $direccion=$configuracion->direccion;
               $estado=$configuracion->estado;
@@ -222,7 +222,7 @@
             </div>
             <?php 
             $config = ConfiguracionData::getAllConfiguracion(); 
-            if(array($config)>0){ 
+            if($config){ 
               $logo=$config->logo;
               $id_config=$config->id; ?>
              
@@ -251,7 +251,7 @@
                 <div class="col-md-offset-1 col-md-10">
 
                    <?php if($logo!="" and $logo!="NULL" and $logo!=NULL):?>
-                            <img src="img/<?php echo $configuracion->logo;?>" style="width:74px;">
+                            <img src="img/<?php echo $config->logo;?>" style="width:74px;">
                   <?php endif;?>
                   
                 </div>

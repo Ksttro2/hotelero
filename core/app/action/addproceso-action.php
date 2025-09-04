@@ -17,18 +17,19 @@ if(isset($_POST["tipo_documento"])){
     $persona->destino = $_POST["destino"];
     $persona->motivo = $_POST["motivo"];
     $persona->giro = $_POST["giro"];
-    $persona->add();
+    $s = $persona->add();
 
     $proceso = new ProcesoData();
-    $proceso->id_habitacion = $_POST["id_habitacion"];
-    $proceso->id_tarifa = $_POST["id_tarifa"];
-    $proceso->id_cliente = $persona->getLastId()->id;
-    $proceso->precio = $_POST["precio"];
-    $proceso->cant_noche = $_POST["cant_noche"];
-    $proceso->dinero_dejado = $_POST["dinero_dejado"];
+    $proceso->id_habitacion = isset($_POST["id_habitacion"]) ? intval($_POST["id_habitacion"]) : 0;
+    $proceso->id_tarifa = isset($_POST["id_tarifa"]) ? intval($_POST["id_tarifa"]) : 0;
+    $proceso->id_cliente = $s[1];
+    $proceso->precio = isset($_POST["precio"]) ? floatval($_POST["precio"]) : 0;
+    $proceso->cant_noche = isset($_POST["cant_noche"]) ? intval($_POST["cant_noche"]) : 1;
+    $proceso->dinero_dejado = isset($_POST["dinero_dejado"]) ? floatval($_POST["dinero_dejado"]) : 0;
     $proceso->fecha_entrada = $hoy;
     $proceso->fecha_salida = $_POST["fecha_salida"];
     $proceso->id_usuario = $_SESSION["user_id"];
+    $proceso->fecha_creada = "NOW()";
     $proceso->add();
 
     $habitacion = HabitacionData::getById($_POST["id_habitacion"]);

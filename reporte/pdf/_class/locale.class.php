@@ -65,12 +65,9 @@ class HTML2PDF_locale
         $handle = fopen($file, 'r');
         while (!feof($handle)) {
             $line = fgetcsv($handle);
-            if(is_iterable($line)) {
-              if (count($line)!=2) continue;
-            }
-            
-
-            self::$_list[trim($line[0])] = trim($line[1]);
+            if ($line === false) { continue; }
+            if (!is_array($line) || count($line) < 2) { continue; }
+            self::$_list[trim((string)$line[0])] = trim((string)$line[1]);
         }
         fclose($handle);
     }

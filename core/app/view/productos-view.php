@@ -1,5 +1,4 @@
 <link rel="stylesheet" href="assets/js/vendor/footable/css/footable.core.min.css">
-<body id="minovate" class="appWrapper sidebar-sm-forced">
 <div class="row">
 <section class="content-header">
     <ol class="breadcrumb">
@@ -168,7 +167,7 @@
                   <div class="form-group">
                     <div class="input-group">
                       <span class="input-group-addon"> Proveedor&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                      <select class="form-control select2" required  name="id_proveedor">  
+                      <select class="form-control select2" name="id_proveedor">  
                         <option value="NULL">---- Selecciona Proveedor (OPCIONAL) ----</option> 
                         <?php $proveedores = PersonaData::getProveedor();?>
                         <?php foreach($proveedores as $proveedor):?>
@@ -294,7 +293,7 @@
                   <div class="form-group">
                     <div class="input-group">
                       <span class="input-group-addon"> Proveedor &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                      <select class="form-control select2" required  name="id_proveedor">  
+                      <select class="form-control select2" name="id_proveedor">  
                         <option value="NULL">---- Selecciona Proveedor (OPCIONAL) ----</option> 
                         <?php $proveedores = PersonaData::getProveedor();?>
                         <?php foreach($proveedores as $proveedor):?>

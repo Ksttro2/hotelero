@@ -3,16 +3,17 @@ class TarifaHabitacionData {
 	public static $tablename = "tarifa_habitacion";
 
 
-	public function TarifaHabitacionData(){
+	public function __construct(){
 		
-	} 
+	}
+	public function TarifaHabitacionData(){ $this->__construct(); }
  
 	public function getTarifa(){ return TarifaData::getById($this->id_tarifa);}
 	public function getHabitacion(){ return HabitacionData::getById($this->id_habitacion);}
 
 	public function add(){
 		$sql = "insert into tarifa_habitacion (id_tarifa,id_habitacion,precio) ";
-		$sql .= "value ($this->id_tarifa,$this->id_habitacion,\"$this->precio\")";
+		$sql .= "values ($this->id_tarifa,$this->id_habitacion,\"$this->precio\")";
 		return Executor::doit($sql);
 	}
 

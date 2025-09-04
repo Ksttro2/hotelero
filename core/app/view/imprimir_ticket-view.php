@@ -1,4 +1,4 @@
-
+﻿
  <?php $operacion = ProcesoData::getById($_GET['id']);
      if(array($operacion)>0){
  ?>
@@ -39,11 +39,12 @@
                             <div class="nav-heading">
                                 <h3>TICKET NRO : <strong class="text-greensea">#0000<?php echo $operacion->id; ?></strong></h3>
                                 <span class="controls pull-right">
-                                  <a href="index.php?view=recepcion" class="btn btn-ef btn-ef-1 btn-ef-1-default btn-ef-1a btn-rounded-20 mr-5" data-toggle="tooltip" title="Recepción"><i class="fa fa-times"></i></a>
+                                  <a href="index.php?view=recepcion" class="btn btn-ef btn-ef-1 btn-ef-1-default btn-ef-1a btn-rounded-20 mr-5" data-toggle="tooltip" title="RecepciÃ³n"><i class="fa fa-times"></i></a>
                                   <!--
                                   <a href="javascript:;" class="btn btn-ef btn-ef-1 btn-ef-1-default btn-ef-1a btn-rounded-20 mr-5" data-toggle="tooltip" title="Send"><i class="fa fa-envelope"></i></a>
                                   -->
-                                  <a href="javascript:window.print()" class="btn btn-ef btn-ef-1 btn-ef-1-default btn-ef-1a btn-rounded-20" data-toggle="tooltip" title="Imprimir"><i class="fa fa-print"></i></a>
+                                  <a href="javascript:window.print()" class="btn btn-ef btn-ef-1 btn-ef-1-default btn-ef-1a btn-rounded-20" data-toggle="tooltip" title="Imprimir (A4)"><i class="fa fa-print"></i></a>
+                                  <a href="index.php?action=print_ticket_escpos&id=<?php echo $operacion->id; ?>" class="btn btn-ef btn-ef-1 btn-ef-1-primary btn-ef-1a btn-rounded-20" data-toggle="tooltip" title="Imprimir en tÃ©rmica (XP-80C)"><i class="fa fa-file-text-o"></i></a>
                                 </span>
                             </div>
 
@@ -158,7 +159,7 @@
                                                                <ul class="list-unstyled text-default lt mb-20">
                                                                     <li><strong class="inline-block w-xs">Nombre:</strong> <?php echo $operacion->getCliente()->nombre; ?></li>
                                                                     <li><strong class="inline-block w-xs">Documento:</strong>  <?php echo $operacion->getCliente()->documento; ?></li>
-                                                                    <li><strong class="inline-block w-xs">Dirección:</strong>  <?php echo $operacion->getCliente()->direccion; ?></li>
+                                                                    <li><strong class="inline-block w-xs">DirecciÃ³n:</strong>  <?php echo $operacion->getCliente()->direccion; ?></li>
                                                                    
                                                                 </ul>
                                                             </div>
@@ -186,7 +187,7 @@
                                                                 <thead>
                                                                 <tr>
                                                                     <th>CANT.</th>
-                                                                    <th>DESCRIPCIÓN</th>
+                                                                    <th>DESCRIPCIÃ“N</th>
                                                                     <th>P. UNITARIO</th>
                                                                     <th>IMPORTE</th>
                                                                     
@@ -195,9 +196,10 @@
                                                                 <tbody>
                                                                 <tr>
                                                                     <td><a href="javascript:;"><?php echo $operacion->cant_noche; ?></a></td>
-                                                                    <td><?php echo 'Alojamiento de la habitación '.$operacion->getHabitacion()->nombre; ?></td>
+                                                                    <td><?php echo 'Alojamiento de la habitaciÃ³n '.$operacion->getHabitacion()->nombre; ?></td>
                                                                     <td>S/  <?php echo number_format($operacion->precio,2,'.',','); ?></td>
-                                                                    <td class="ng-binding"><b>S/  <?php echo number_format(($operacion->precio*$operacion->cant_noche)+$operacion->total,2,'.',','); ?> </b></td>
+                                                                    <?php $abono = isset($operacion->dinero_dejado) ? floatval($operacion->dinero_dejado) : 0; $aloj_bruto = ($operacion->precio*$operacion->cant_noche); $aloj_neto = ($operacion->pagado=='1') ? 0 : max(0, $aloj_bruto - $abono); ?>
+                                                                    <td class="ng-binding"><b>S/  <?php echo number_format($aloj_neto,2,'.',','); ?> </b></td>
                                                                     
                                                                 </tr>
 
@@ -207,18 +209,16 @@
                                                                   if(count($productos)>0){ ?>
                                                                
                                                                <?php foreach($productos as $producto):?>
-
+                                                                <?php if($producto->fecha_creada==NULL){ ?>
                                                                 <tr>
                                                                   <td ><?php echo $producto->cantidad; ?></td>
                                                                   <td><?php echo $producto->getProducto()->nombre; ?></td>
                                                                   <td>S/ <?php echo number_format($producto->precio,2,'.',','); ?></td>
-
                                                                   <?php $sub_total=$producto->precio*$producto->cantidad; ?>
-
                                                                   <td><b>S/  <?php echo number_format($sub_total,2,'.',','); ?></b></td>
-
                                                                 </tr>
                                                               <?php $total=$sub_total+$total; ?>
+                                                              <?php } ?>
                                                                 <?php endforeach; ?>
                                                         
 
@@ -256,7 +256,7 @@
                                                     <div class="tile-body">
 
                                                         <ul class="list-unstyled">
-                                                          <?php $final= $total+(($operacion->precio*$operacion->cant_noche)+$operacion->total);?>
+                                                          <?php $final= $total + (isset($aloj_neto)? $aloj_neto : (($operacion->precio*$operacion->cant_noche)));?>
                                                             <li class="ng-binding"><strong class="inline-block w-sm mb-5">Subtotal:</strong> S/  <?php echo number_format(($final/1.18),2,'.',','); ?> </li>
                                                             <li class="ng-binding"><strong class="inline-block w-sm mb-5">IVA:</strong>  S/  <?php echo number_format($final-($final/1.18),2,'.',','); ?></li>
                                                             <li class="ng-binding"><strong class="inline-block w-sm mb-5"> Total:</strong>  S/  <?php echo number_format($final,2,'.',','); ?></li>
@@ -302,4 +302,6 @@
            
                 };
                 ?>
+
+
 

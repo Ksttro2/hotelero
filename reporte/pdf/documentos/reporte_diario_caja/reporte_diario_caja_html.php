@@ -149,6 +149,15 @@ tr:hover td { background: #d0dafd; color: #339; }
                     <?php endforeach; ?>
                 <?php }else{$subtotal5=0;} ?>
                 <?php }else{$subtotal5=0;} ?>
+                <?php // Abonos de reservas
+                $total_abonos_reserva = 0;
+                if($id_caja!=0 && method_exists('ProcesoData','getReservasAbonadasCaja')){
+                    $reservas_abonos = ProcesoData::getReservasAbonadasCaja($id_caja);
+                    if(count($reservas_abonos)>0){
+                        foreach($reservas_abonos as $r){ $total_abonos_reserva += floatval($r->dinero_dejado); }
+                    }
+                }
+                ?>
 
             
             <td  style="width: 60%; text-align: center"> <br /></td>
@@ -156,7 +165,22 @@ tr:hover td { background: #d0dafd; color: #339; }
             <td  style="width: 40%; text-align: center;border:black 1px solid;"><br><b style="text-decoration:underline; font-family:Arial, Helvetica, sans-serif;" >FECHA: <?php echo $hoy; ?><BR><BR> Alquiler de habitación: <?php echo '$   '.number_format($subtotal4,2,'.',',') ?><BR><BR> Servicio de habitación: <?php echo number_format($subtotal3,2,'.',','); ?><BR><BR> Gastos: <?php echo '$  '.number_format($subtotal5,2,'.',','); ?><BR><BR> TOTAL: <?php echo '$   '.number_format($subtotal3+$subtotal4-$subtotal5,2,'.',','); ?></b></td>
             
         </tr>
-   
+    
+    </table>
+
+    <!-- Resumen de ingresos (PDF) -->
+    <table cellspacing="0" style="width: 100%; border: solid 0px #7f8c8d; text-align: left; font-size: 10pt;padding:1mm;">
+      <tr>
+        <td style="width:50%">
+          <table class="contenido">
+            <tr class="tr"><th style="width:60%">Alquiler habitación</th><th style="width:40%">S/ <?php echo number_format($subtotal4,2,'.',','); ?></th></tr>
+            <tr class="tr"><th style="width:60%">Abonos de reservas</th><th style="width:40%">S/ <?php echo number_format($total_abonos_reserva,2,'.',','); ?></th></tr>
+            <tr class="tr"><th style="width:60%">Servicio habitación</th><th style="width:40%">S/ <?php echo number_format($subtotal3,2,'.',','); ?></th></tr>
+            <tr class="tr"><th style="width:60%">Total</th><th style="width:40%">S/ <?php echo number_format($subtotal4+$total_abonos_reserva+$subtotal3-$subtotal5,2,'.',','); ?></th></tr>
+          </table>
+        </td>
+        <td style="width:50%"></td>
+      </tr>
     </table>
 
 
@@ -196,13 +220,11 @@ tr:hover td { background: #d0dafd; color: #339; }
             <td><?php echo $numero; ?></td>
             <td><?php echo $reportediario->getHabitacion()->nombre; ?></td>
             <td><b>S/ <?php echo number_format($reportediario->precio,2,'.',','); ?></b></td>
-            <td ><b>S/  <?php echo number_format($reportediario->cant_noche,2,'.',','); ?></b></td>
+            <td ><b><?php echo (int)$reportediario->cant_noche; ?></b></td>
             <?php $subtotal= ($reportediario->precio*$reportediario->cant_noche)+$reportediario->total; ?>
             <td >S/  <?php echo number_format($subtotal,2,'.',','); ?></td>
-            <td><?php echo date($reportediario->fecha_entrada); ?></td>
-            <?php $fecha=date($reportediario->fecha_salida); ?>
-            
-            <td><?php echo date("h:j:i", strtotime($fecha)); ?></td>
+            <td><?php echo date("H:i:s", strtotime($reportediario->fecha_entrada)); ?></td>
+            <td><?php echo date("H:i:s", strtotime($reportediario->fecha_salida)); ?></td>
             
             
         </tr>
@@ -267,9 +289,7 @@ tr:hover td { background: #d0dafd; color: #339; }
             <td >S/  <?php echo   number_format($reporproduct->precio,2,'.',','); ?><br /></td>
             <?php $subtotal1=$reporproduct->cantidad*$reporproduct->precio; ?>
             <td><b>S/   <?php echo number_format($subtotal1,2,'.',','); ?></b></td>
-            <?php $fecha=date($reporproduct->fecha_creada);?>
-            
-            <td><?php echo date("h:j:i", strtotime($fecha)); ?></td>
+            <td><?php echo date("H:i:s", strtotime($reporproduct->fecha_creada)); ?></td>
             
             
         </tr>
@@ -297,6 +317,39 @@ tr:hover td { background: #d0dafd; color: #339; }
 
 
     
+    <table>
+    <tr>
+        <td>Abonos de reservas</td>
+    </tr>
+    </table>
+    <table class="contenido">
+      <tr class="tr" style="width: 100%; ">
+        <th style="width: 8%;">Nº</th>
+        <th style="width: 20%;">Habitación</th>
+        <th style="width: 30%;">Cliente</th>
+        <th style="width: 20%;">Monto</th>
+        <th style="width: 22%;">Fecha</th>
+      </tr>
+      <?php if(isset($reservas_abonos) && count($reservas_abonos)>0){ $i=0; $sumab=0; foreach($reservas_abonos as $a): $i++; $sumab+=floatval($a->dinero_dejado); ?>
+      <tr>
+        <td><?php echo $i; ?></td>
+        <td><?php echo $a->getHabitacion()->nombre; ?></td>
+        <td><?php echo $a->getCliente()->nombre; ?></td>
+        <td>S/ <?php echo number_format($a->dinero_dejado,2,'.',','); ?></td>
+        <td><?php echo date('Y-m-d H:i:s', strtotime($a->fecha_creada)); ?></td>
+      </tr>
+      <?php endforeach; ?>
+      <tr class="tr" style="width: 100%; ">
+        <th colspan="3"><p style="float:right">TOTAL</p></th>
+        <th>S/ <?php echo number_format($sumab,2,'.',','); ?></th>
+        <th></th>
+      </tr>
+      <?php } else { ?>
+      <tr><td colspan="5">No hay abonos</td></tr>
+      <?php } ?>
+    </table>
+    <br />
+ 
     
 
 </page>

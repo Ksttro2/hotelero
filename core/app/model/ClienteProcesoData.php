@@ -2,22 +2,21 @@
 class ClienteProcesoData {
 	public static $tablename = "cliente_proceso";
 
-	public function ClienteProcesoData(){
-	
-	}
+	public function __construct(){}
+	public function ClienteProcesoData(){ $this->__construct(); }
 
 	public function getCliente(){ return PersonaData::getById($this->id_cliente);}
 	public function getProceso(){ return ProcesoData::getById($this->id_proceso);}
 
 	public function add(){ 
 		$sql = "insert into cliente_proceso (id_cliente,id_proceso,sesion) ";
-		$sql .= "value ($this->id_cliente,$this->id_proceso,\"$this->sesion\")";
+		$sql .= "values ($this->id_cliente,$this->id_proceso,\"$this->sesion\")";
 		return Executor::doit($sql);
 	}
 
 	public function addPro(){ 
 		$sql = "insert into cliente_proceso (id_cliente,sesion) ";
-		$sql .= "value ($this->id_cliente,\"$this->sesion\")";
+		$sql .= "values ($this->id_cliente,\"$this->sesion\")";
 		return Executor::doit($sql);
 	}
 

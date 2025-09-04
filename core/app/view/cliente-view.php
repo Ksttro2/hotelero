@@ -107,7 +107,7 @@
                         <a href=""  data-toggle="modal" data-target="#myModal<?php echo $cliente->id; ?>" class="btn btn-warning btn-xs"><i class="glyphicon glyphicon-edit"></i> Editar</a>
                         </td>
                         <td>
-                        <a href="index.php?view=delcliente&id=<?php echo $cliente->id;?>"  class="btn btn-danger btn-xs"><i class="glyphicon glyphicon-trash"></i> Eliminar</a>
+                        <a href="index.php?view=delcliente&id=<?php echo $cliente->id;?>"  class="btn btn-danger btn-xs link-delete" data-confirm="Â¿Eliminar cliente <?php echo htmlspecialchars($cliente->nombre); ?>? Esta acciÃ³n no se puede deshacer."><i class="glyphicon glyphicon-trash"></i> Eliminar</a>
                         </td>
                       </tr> 
                   
@@ -456,3 +456,20 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 ?>
+<script>
+// Confirmación antes de eliminar cliente
+document.addEventListener('click', function(e){
+  var t = e.target; if(!t) return; var a = (t.matches && t.matches('a.link-delete')) ? t : (t.closest ? t.closest('a.link-delete') : null);
+  if(a){
+    var msg = a.getAttribute('data-confirm') || '¿Seguro de eliminar?';
+    if(typeof Swal !== 'undefined' && Swal && Swal.fire){
+      e.preventDefault();
+      Swal.fire({icon:'warning', title:'Confirmar', text: msg, showCancelButton:true, confirmButtonText:'Sí, eliminar', cancelButtonText:'Cancelar'}).then(function(r){
+        if(r && r.isConfirmed){ window.location = a.getAttribute('href'); }
+      });
+    } else {
+      if(!confirm(msg)){ e.preventDefault(); }
+    }
+  }
+});
+</script>

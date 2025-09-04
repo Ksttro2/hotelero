@@ -18,8 +18,10 @@ if(count($_POST)>0){
 	  $precio_compra="0";
 	  if($_POST["precio_compra"]!=""){ $precio_compra=$_POST["precio_compra"];}
 
-	  $id_proveedor="0";
-	  if($_POST["id_proveedor"]!=""){ $id_proveedor=$_POST["id_proveedor"];}
+  $id_proveedor="0";
+  if(isset($_POST["id_proveedor"]) && $_POST["id_proveedor"]!="" && $_POST["id_proveedor"]!="NULL"){ 
+    $id_proveedor=$_POST["id_proveedor"]; 
+  }
 	   
 
 	$producto->presentacion = $presentacion;

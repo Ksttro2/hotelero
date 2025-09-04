@@ -77,7 +77,37 @@ margin-bottom:27px;
       <li class="active">Egreso</li>
     </ol>
 </section> 
-</div> 
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function(){
+    var form = document.getElementById('form-egreso');
+    if(!form) return;
+    form.addEventListener('submit', function(e){
+      var desc = (form.querySelector('[name="descripcion"]')||{}).value || '';
+      var precio = (form.querySelector('[name="precio"]')||{}).value || '';
+      var num = parseFloat(precio.replace(',', '.'));
+      if(isNaN(num) || num <= 0){
+        e.preventDefault();
+        if(window.Swal){
+          Swal.fire({icon:'error', title:'Precio inválido', text:'Ingrese un precio válido mayor a 0.'});
+        }else{ alert('Precio inválido'); }
+        return;
+      }
+      if(window.Swal){
+        e.preventDefault();
+        Swal.fire({
+          icon:'question',
+          title:'Confirmar egreso',
+          html:'Descripción: <b>'+desc+'</b><br>Monto: <b>'+num.toFixed(2)+'</b>',
+          showCancelButton:true,
+          confirmButtonText:'Registrar',
+          cancelButtonText:'Cancelar'
+        }).then(function(r){ if(r.isConfirmed){ form.submit(); } });
+      }
+    });
+  });
+</script>
 
 <div class="row">
 
@@ -96,7 +126,7 @@ margin-bottom:27px;
 
 
   
-<form class="form-horizontal" method="post" id="addproduct" action="index.php?view=agregar_gasto" role="form">
+<form class="form-horizontal" method="post" id="form-egreso" action="index.php?view=agregar_gasto" role="form">
 
 
 <input type="hidden" name="fecha" value="<?php echo $hoy; ?>">

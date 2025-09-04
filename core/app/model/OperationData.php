@@ -2,7 +2,7 @@
 class OperationData {
 	public static $tablename = "operation";
 
-	public function OperationData(){
+	public function __construct(){
 		$this->name = "";
 		$this->product_id = "";
 		$this->q = "";
@@ -10,10 +10,11 @@ class OperationData {
 		$this->operation_type_id = "";
 		$this->created_at = "NOW()";
 	}
+	public function OperationData(){ $this->__construct(); }
 
 	public function add(){
 		$sql = "insert into ".self::$tablename." (product_id,q,operation_type_id,sell_id,created_at) ";
-		$sql .= "value (\"$this->product_id\",\"$this->q\",$this->operation_type_id,$this->sell_id,$this->created_at)";
+		$sql .= "values (\"$this->product_id\",\"$this->q\",$this->operation_type_id,$this->sell_id,$this->created_at)";
 		return Executor::doit($sql);
 	}
 

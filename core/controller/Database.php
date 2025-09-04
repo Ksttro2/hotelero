@@ -10,8 +10,21 @@ class Database {
 
 
 	function connect(){
-		$con = new mysqli($this->host,$this->user,$this->pass,$this->ddbb);
-		$con->query("set sql_mode=''");
+		$con = @new mysqli($this->host,$this->user,$this->pass,$this->ddbb);
+		if ($con instanceof mysqli && $con->connect_error) {
+			// Fallback for common XAMPP setup: try empty password for root
+			if ($this->user === 'root' && $this->pass !== '') {
+				$con2 = @new mysqli($this->host, $this->user, '', $this->ddbb);
+				if (!($con2 instanceof mysqli && $con2->connect_error)) {
+					// update in-memory password so subsequent calls reuse working creds
+					$this->pass = '';
+					$con = $con2;
+				}
+			}
+		}
+		if ($con instanceof mysqli && !$con->connect_error) {
+			$con->query("set sql_mode=''");
+		}
 		return $con;
 	}
 

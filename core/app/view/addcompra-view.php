@@ -6,10 +6,12 @@ if(count($tmps)>0){
 
 
 if(count($_POST)>0){
-  
-	$cajas = CajaData::getAllAbierto(); 
- 	if(count($cajas)>0){ $id_caja=$cajas->id;
- 	}else{$id_caja='NULL';}
+  $cajas = CajaData::getAllAbierto(); 
+  if(!$cajas){
+    echo "<script>alert('Debe abrir caja antes de registrar compras'); window.location='index.php?view=apertura_caja';</script>";
+    return;
+  }
+  $id_caja=$cajas->id;
 
  	$total=0;
  	$tmpes = TmpData::getAllTemporalCompra($session_id); 

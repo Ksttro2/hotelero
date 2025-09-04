@@ -1,15 +1,6 @@
-<!DOCTYPE html>
-<html>
-<head>
-
-<meta charset='utf-8' />
-
-<script src='lib/locale/es.js'></script>
 <!-- jQuery 2.2.3 -->
 <script src="js/jquery-2.2.3.min.js"></script>
-<!-- Bootstrap 3.3.6 -->
-
-<!-- jQuery UI 1.11.4 -->
+<!-- jQuery UI 1.11.4 (no requerido para modal) -->
 <script src="https://code.jquery.com/ui/1.11.4/jquery-ui.min.js"></script>
 
 
@@ -63,8 +54,6 @@
   
 
 </style>
-</head>
-<body>
 
 
   <div id='calendar'></div>
@@ -141,6 +130,19 @@
                   <input type="text" class="form-control" name="observacion" id="observacion" required placeholder="Observación">
                 </div>
               </div>
+
+              <div class="form-group"> 
+                <div class="input-group">
+                  <span class="input-group-addon"> Pago </span>
+                  <select class="form-control" id="estado_pago">
+                    <option value="pendiente">Pendiente</option>
+                    <option value="abonado">Abonado</option>
+                    <option value="pagado">Pagado</option>
+                  </select>
+                  <span class="input-group-addon"> Monto </span>
+                  <input type="number" step="0.01" min="0" class="form-control" id="monto_pago" placeholder="0.00" value="0">
+                </div>
+              </div>
  
               
 
@@ -155,6 +157,8 @@
           <button type="button" class="btn btn-success"  id="btnAdd">Agregar</button>
           <button type="button" class="btn btn-secondary" id="btnUpdate">Actualizar</button>
           <button type="button" class="btn btn-danger" id="btnDel">Eliminar</button>
+          <!-- Oculto por requerimiento: Tomar reserva (check-in directo) -->
+          <!-- <button type="button" class="btn btn-primary" id="btnTomar">Tomar reserva</button> -->
           <button type="button" class="btn btn-default"  id="btnClose">Cancelar</button>
           
         </div>
@@ -170,6 +174,7 @@
   $(function() { // document ready
 
     $('#calendar').fullCalendar({
+      locale: 'es',
       now: new Date(),
       editable: true,
       selectable: true,
@@ -180,7 +185,7 @@
         center: 'title',
         right: 'timelineMonth,timelineDay,timelineThreeDays'
       },
-      defaultView: 'timelineMonth',
+      defaultView: 'timelineDay',
       views: {
         timelineThreeDays: {
           type: 'timeline',
@@ -195,28 +200,63 @@
         }
       ],
       
-      select: function(startDate, endDate,mjsEvent, view, resource) {
-
-        var fechaHora=startDate.format().split("T");
-        var fechaHoraEnd=endDate.format().split("T");
+            dayClick: function(date, jsEvent, view, resource) {
+        var startDate = moment(date);
+        var endDate = moment(date).add(1, 'hours');
+        var fechaHora = startDate.format().split("T");
+        var fechaHoraEnd = endDate.format().split("T");
+        var check = moment(startDate).format('YYYY-MM-DD');
+        var today = moment(new Date()).format('YYYY-MM-DD');
+        var hIni = (fechaHora.length>1 && fechaHora[1]) ? fechaHora[1] : '00:00:00';
+        var hFin = (fechaHoraEnd.length>1 && fechaHoraEnd[1]) ? fechaHoraEnd[1] : '00:00:00';
+        $('#txtDate').val(fechaHora[0]);
+        $('#txtHour').val(hIni);
+        $('#txtDateEnd').val(fechaHoraEnd[0]);
+        $('#txtHourEnd').val(hFin);
+        if(resource && resource.id){
+          $('#id_habitacion').val(resource.id);
+          $('#titleEvent').html(resource.title);
+        }else{
+          var firstRoom = $('#id_habitacion option:first');
+          $('#id_habitacion').val(firstRoom.val());
+          $('#titleEvent').html(firstRoom.text());
+        }
+        if (check >= today) {
+          $("#ModalEvent").modal('show');
+        } else {
+          alert('No se pueden crear reserva en el pasado!');
+        }
+      },
+      select: function(startDate, endDate, mjsEvent, view, resource) {
+        var fechaHora = startDate.format().split("T");
+        var fechaHoraEnd = endDate.format().split("T");
 
         var check = moment(startDate).format('YYYY-MM-DD');
         var today = moment(new Date()).format('YYYY-MM-DD');
 
-        $('#txtDate').val(fechaHora[0]);
-        $('#txtHour').val(fechaHora[1]);
+        var hIni = (fechaHora.length>1 && fechaHora[1]) ? fechaHora[1] : '00:00:00';
+        var hFin = (fechaHoraEnd.length>1 && fechaHoraEnd[1]) ? fechaHoraEnd[1] : '00:00:00';
 
+        $('#txtDate').val(fechaHora[0]);
+        $('#txtHour').val(hIni);
         $('#txtDateEnd').val(fechaHoraEnd[0]);
-        $('#txtHourEnd').val(fechaHoraEnd[1]);
-        $('#id_habitacion').val(resource.id);
-        $('#titleEvent').html(resource.title);
-        if (check >= today) {
-        $("#ModalEvent").modal();
+        $('#txtHourEnd').val(hFin);
+
+        if(resource && resource.id){
+          $('#id_habitacion').val(resource.id);
+          $('#titleEvent').html(resource.title);
+        }else{
+          // fallback: usar primer valor de la lista
+          var firstRoom = $('#id_habitacion option:first');
+          $('#id_habitacion').val(firstRoom.val());
+          $('#titleEvent').html(firstRoom.text());
         }
-        else {
+
+        if (check >= today) {
+          $("#ModalEvent").modal('show');
+        } else {
           alert("No se pueden crear reserva en el pasado!");
         }
-        
     },
       eventClick:function(calEvent){
             // H2
@@ -296,7 +336,19 @@
       
 
       resources: "index.php?action=reserva",
-      events: "index.php?action=reservas",
+      events: function(start, end, timezone, callback){
+        var qs = { start: start && start.format ? start.format() : start, end: end && end.format ? end.format() : end };
+        $.ajax({ url:'index.php?action=reservas', dataType:'json', data: qs })
+         .done(function(data){
+            if(window && window.console){ console.log('reservas/list resp:', data); }
+            callback($.isArray(data)? data : []);
+         })
+         .fail(function(xhr){
+            var t = (xhr && xhr.responseText) ? xhr.responseText : 'Error cargando reservas';
+            if(window && window.console){ console.error('reservas/list error:', t); }
+            callback([]);
+         });
+      },
       
  
  
@@ -305,14 +357,14 @@
         
         var hoy = Date();
         
-        if (calEvent.estado == '0') {
+        if (calEvent.estado == '0' || calEvent.estado == 0) {
             element.css({
                 'background-color': '#33ad85',
                 'border-color': '#333333',
                 'color': 'white'
             });
         }
-        if (calEvent.estado == '3') {
+        if (calEvent.estado == '3' || calEvent.estado == 3) {
             element.css({
                 'background-color': '#f0ad4e',
                 'border-color': '#333333',
@@ -323,7 +375,7 @@
 
     });
   
-  }); 
+  });
 
 
    $('#bagregar').click(function(){
@@ -379,6 +431,8 @@
         document.getElementById("txtDate").value = "";
         document.getElementById("txtDateEnd").value = "";
         document.getElementById("observacion").value = "";
+        document.getElementById("estado_pago").value = "pendiente";
+        document.getElementById("monto_pago").value = "0";
         $("#titleEvent").empty();
 
     }
@@ -393,28 +447,51 @@
         nombre:$('#nombre').val(),
         direccion:$('#direccion').val(),
         observacion:$('#observacion').val(),
-        start:$('#txtDate').val()+" "+$('#txtHour').val(),
-        end:$('#txtDateEnd').val()+" "+$('#txtHourEnd').val()
+        start:(function(){ var d=$('#txtDate').val(); var h=$('#txtHour').val()||'12:00:00'; if(h.length===5) h+=':00'; return d+" "+h; })(),
+        end:(function(){ var d=$('#txtDateEnd').val(); var h=$('#txtHourEnd').val()||'13:00:00'; if(h.length===5) h+=':00'; return d+" "+h; })()
       };
- 
+      // datos de pago
+      NewEvent.estado_pago = $('#estado_pago').val();
+      NewEvent.monto_pago = $('#monto_pago').val();
+
     }       
 
     function DataSendUI(accion,objEvento){ 
+        if(accion === 'agregar'){
+          if(!objEvento.id_habitacion){ alert('Seleccione una habitación.'); return; }
+          if(!$.trim(objEvento.documento)){ alert('Ingrese documento del cliente.'); return; }
+          if(!$.trim(objEvento.nombre)){ alert('Ingrese nombre del cliente.'); return; }
+        }
         $.ajax({
           type:'POST',
           url:'index.php?action=reserva&accion='+accion,
-          data:objEvento, 
+          data:objEvento,
           success:function(msg){
-            if (msg){
-              $('#calendar').fullCalendar('refetchEvents');
-              if(!modal){
-              $('#ModalEvent').modal('toggle');
-              $('#ModalRoom').modal('toggle');
+            if(window && window.console){ console.log('reserva/agregar resp:', msg); }
+            var ok = false, err = '';
+            try {
+              var r = (typeof msg === 'string') ? JSON.parse(msg) : msg;
+              ok = (r === true) || (r && r.ok === true) || (r === 1) || (r === '1');
+              if(!ok && r && r.error){ err = r.error; }
+            } catch(e) {
+              // si no es JSON, asumir truthy/falsy
+              ok = !!msg;
+            }
+            if(ok){
+              if(accion === 'agregar'){
+                var d = $('#txtDate').val();
+                if(d){ $('#calendar').fullCalendar('gotoDate', d); }
               }
+              $('#calendar').fullCalendar('refetchEvents');
+              try { if (document.activeElement) { $(document.activeElement).blur(); } } catch(e){}
+              $('#ModalEvent').modal('hide');
+            } else {
+              alert(err || 'No se pudo guardar la reserva. Verifique los datos.');
             }
           },
-          error:function(){
-            alert("Hay un error");
+          error:function(xhr){
+            var t = (xhr && xhr.responseText) ? xhr.responseText : 'Hay un error';
+            alert(t);
           }
         });
 
@@ -427,5 +504,38 @@
 </script>
 <script src='lib/locale/es.js'></script>
 
-</body>
-</html>
+<script>
+// Autocompletar datos del cliente al ingresar documento en la reserva
+$(document).on('blur', '#documento', function(){
+  var doc = $.trim($(this).val());
+  if(!doc) return;
+  $.getJSON('index.php?action=buscar_persona', { term: doc })
+   .done(function(list){
+      if (list && list.length>0){
+        var p = list[0];
+        if(p && p.documento && p.documento.toString().indexOf(doc) !== -1){
+          $('#nombre').val(p.nombre || '');
+          $('#direccion').val(p.direccion || '');
+          // ya existe, no se creará duplicado: reserva-action usa el existente
+        }
+      }
+   });
+});
+</script>
+  <!-- Oculto: script Tomar reserva por documento (check-in directo) -->
+  <!--
+  $(document).on('click','#btnTomar',function(){
+    var documento = $('#documento').val();
+    var id_habitacion = $('#id_habitacion').val();
+    $.post('index.php?action=reserva&accion=tomar',{documento: documento, id_habitacion: id_habitacion}, function(resp){
+      try{ var r = (typeof resp === 'string') ? JSON.parse(resp) : resp; }catch(e){ alert('Error al procesar'); return; }
+      if(r && r.ok){
+        alert('Reserva activada. Puede continuar con el proceso.');
+        location.reload();
+      }else{
+        alert(r.error || 'No se pudo activar la reserva');
+      }
+    });
+  });
+  -->
+

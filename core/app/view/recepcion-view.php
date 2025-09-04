@@ -38,8 +38,8 @@
           <div class="row">
             <?php if(isset($_GET['buscar']) and $_GET['buscar']!=""){ ?>
                   <?php $cliente=PersonaData::getLike($_GET['buscar']); ?>
-                  <?php $procesos = ProcesoData::getProcesoCliente($cliente->id);
-                  if(count($procesos)>0){ ?> 
+                  <?php $procesos = ($cliente) ? ProcesoData::getProcesoCliente($cliente->id) : array();
+                  if(is_array($procesos) && count($procesos)>0){ ?> 
                    <?php foreach($procesos as $proceso):?>
                   <div class="col-lg-2 col-xs-6">
                     <section class="tile bg-danger widget-appointments">
@@ -126,8 +126,13 @@
                                 <div class="tile-header dvd dvd-btm">
                                     <h1 class="custom-font" style="font-size: 12px;">Ocupado: <?php echo $habitacion->nombre; ?><br></h1>
                                     <ul class="controls"> 
-                                      <li ><a href="index.php?view=proceso_salida&id=<?php echo $proceso->id; ?>" >
+                                      <li ><?php if($proceso){?><a href="index.php?view=proceso_salida&id=<?php echo $proceso->id; ?>" ><?php } else { ?><a href="#" onclick="return false;" ><?php } ?>
                                             <i class="fa fa-arrow-circle-right"></i></a>
+                                      </li>
+                                      <li class="remove">
+                                        <a href="index.php?view=liberar_habitacion&id=<?php echo $habitacion->id; ?>" title="Marcar disponible" style="color:#fff;">
+                                          <i class="fa fa-unlock"></i>
+                                        </a>
                                       </li>
                                     </ul>
                                 </div>  
@@ -135,7 +140,9 @@
 
                                 <!-- tile body -->
                                 <div class="tile-body" style="padding: 1px;">
-                                   <h4 style="text-align: center; font-size: 12px;"><?php echo substr($proceso->getCliente()->nombre, 0,20); ?></h4>
+                                   <h4 style="text-align: center; font-size: 12px;">
+                                     <?php echo ($proceso && $proceso->getCliente()) ? substr($proceso->getCliente()->nombre,0,20) : 'Ocupado'; ?>
+                                   </h4>
                                 </div>
                                 <!-- /tile body -->
 
@@ -154,9 +161,13 @@
                                                
                                               <div class="modal-footer"> 
                                                 <center>
+                                                <?php if($proceso){ ?>
                                                 <a href="index.php?view=proceso_cambiar&id=<?php echo $proceso->id; ?>" class="btn btn-outline btn-warning pull-left"> CAMBIAR HABITACIÓN?</a>
-
                                                 <a href="index.php?view=proceso_salida&id=<?php echo $proceso->id; ?>" class="btn btn-outline btn-primary pull-left">IR A PRE-CUENTA</a>
+                                                <?php } else { ?>
+                                                <a href="#" class="btn btn-outline btn-warning pull-left" disabled> CAMBIAR HABITACIÓN?</a>
+                                                <a href="#" class="btn btn-outline btn-primary pull-left" disabled>IR A PRE-CUENTA</a>
+                                                <?php } ?>
                                                 </center>
                                                
                                               </div>

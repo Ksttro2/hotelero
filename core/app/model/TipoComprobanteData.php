@@ -4,14 +4,15 @@ class TipoComprobanteData {
 
 
 
-	public function TipoComprobanteData(){
+	public function __construct(){
 		$this->nombre = "";
 	
 	}
+	public function TipoComprobanteData(){ $this->__construct(); }
 
 	public function add(){
 		$sql = "insert into tipo_comprobante (nombre,estado) ";
-		$sql .= "value (\"$this->nombre\",\"$this->estado\")";
+		$sql .= "values (\"$this->nombre\",\"$this->estado\")";
 		Executor::doit($sql);
 	}
 
@@ -32,18 +33,18 @@ class TipoComprobanteData {
 
 	
 
-	public static function getById($id){
-		$sql = "select * from ".self::$tablename." where id=$id";
-		$query = Executor::doit($sql);
-		return Model::one($query[0],new TipoDocumentoData());
+    public static function getById($id){
+        $sql = "select * from ".self::$tablename." where id=$id";
+        $query = Executor::doit($sql);
+        return Model::one($query[0],new TipoComprobanteData());
 
-	}
+    }
 
-	public static function getAll(){
-		$sql = "select * from ".self::$tablename;
-		$query = Executor::doit($sql);
-		return Model::many($query[0],new TipoDocumentoData());
-	}
+    public static function getAll(){
+        $sql = "select * from ".self::$tablename;
+        $query = Executor::doit($sql);
+        return Model::many($query[0],new TipoComprobanteData());
+    }
 
 
 	public static function getLike($q){

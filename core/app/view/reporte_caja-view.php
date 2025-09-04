@@ -70,7 +70,7 @@ table.dataTable thead .sorting:after, table.dataTable thead .sorting_asc:after, 
 <br>
 
 <?php $cajas = CajaData::getAllAbierto(); 
-      if(count($cajas)>0){ $id_caja=$cajas->id;
+      if($cajas){ $id_caja=$cajas->id;
       }else{$id_caja=0;} 
 
 
@@ -99,7 +99,8 @@ if($id_caja!=0){
                                                     if(count($montos_sin_cerrar)>0){
 
                                                       foreach($montos_sin_cerrar as $monto_sin_cerrar):
-                                                        $total_sin_cerrar=(($monto_sin_cerrar->precio*$monto_sin_cerrar->cant_noche)+$monto_sin_cerrar->total)+$total_sin_cerrar;
+                                                        $ab = isset($monto_sin_cerrar->dinero_dejado)? floatval($monto_sin_cerrar->dinero_dejado):0;
+                                                        $total_sin_cerrar=(max(0, ($monto_sin_cerrar->precio*$monto_sin_cerrar->cant_noche)-$ab) + $monto_sin_cerrar->total)+$total_sin_cerrar;
                                                       endforeach;
 
                                                     }
@@ -117,6 +118,17 @@ if($id_caja!=0){
                                                   <?php endforeach; ?>
                                               <?php }else{$subtotal3=0;} ?>
                                               <?php }else{$subtotal3=0;} ?> 
+
+                                              <!-- Abonos de reservas (ingresos) -->
+                                              <?php 
+                                              $reservas_abonos = ProcesoData::getReservasAbonadasCaja($id_caja);
+                                              $total_abonos_reserva = 0;
+                                              if(count($reservas_abonos)>0){
+                                                foreach($reservas_abonos as $r){
+                                                  $total_abonos_reserva += floatval($r->dinero_dejado);
+                                                }
+                                              }
+                                              ?>
 
                                               <!-- FIN INGRESOS -->
 
@@ -167,7 +179,7 @@ if($id_caja!=0){
                                             <!-- Fin Total egreso -->
 
                                             <!-- Total ingreso -->
-                                            <?php $total_ingreso=$total_sin_cerrar+$subtotal3; ?>
+                                            <?php $total_ingreso=$total_sin_cerrar+$subtotal3+$total_abonos_reserva; ?>
                                             <!-- Fin Total ingreso -->
                                             <?php ?>
                 <table class="table mb-0">
@@ -185,6 +197,11 @@ if($id_caja!=0){
                       <td><h5><br>Alquiler habitación:</h5></td>
                       <td>
                         <h5 class="control-label text-red"><br>S/    <?php echo number_format($total_sin_cerrar,2,'.',','); ?></h5></td>
+                  </tr>
+                  <tr>
+                      <td><h5><br>Abonos de reservas:</h5></td>
+                      <td>
+                        <h5 class="control-label text-red"><br>S/    <?php echo number_format($total_abonos_reserva,2,'.',','); ?></h5></td>
                   </tr>
                   <tr>
                       <td><h5><br>Servicio habitación:</h5></td>
@@ -230,6 +247,7 @@ if($id_caja!=0){
             <ul class="nav nav-tabs" style="background-color: #d2d6de;">
               <li class="active"><a href="#tab_1" data-toggle="tab">Tabla alquiler</a></li>
               <li><a href="#tab_2" data-toggle="tab">Tabla servicio a la habitación</a></li>
+              <li><a href="#tab_3" data-toggle="tab">Abonos de reservas</a></li>
               <li class="pull-right text-red"><a href="reporte/pdf/documentos/reporte_diario_caja.php" target="_blank" class="text-muted"><i class="fa fa-print"></i> IMPRIMIR</a></li>
             </ul>
             <div class="tab-content">
@@ -257,11 +275,11 @@ if($id_caja!=0){
                         <td><?php echo $numero; ?></td>
                         <td><?php echo $reportediario->getHabitacion()->nombre; ?></td>
                         <td><b>S/    <?php echo number_format($reportediario->precio,2,'.',','); ?></b></td>
-                        <td><b>S/      <?php echo number_format($reportediario->cant_noche,2,'.',','); ?></b></td>
+                        <td><b><?php echo (int)$reportediario->cant_noche; ?></b></td>
                         <?php $subtotal= ($reportediario->precio*$reportediario->cant_noche)+$reportediario->total ?>
                         <td>S/     <?php echo number_format($subtotal,2,'.',','); ?></td>
-                        <td><?php echo date($reportediario->fecha_entrada); ?></td>
-                        <td><?php echo date($reportediario->fecha_salida); ?></td>
+                        <td><?php echo date("H:i:s", strtotime($reportediario->fecha_entrada)); ?></td>
+                        <td><?php echo date("H:i:s", strtotime($reportediario->fecha_salida)); ?></td>
                       </tr> 
                             <?php $total=$subtotal+$total; ?>
                     <?php endforeach; ?>
@@ -292,7 +310,7 @@ if($id_caja!=0){
                   <thead style="color: black; background-color: #d2d6de;">
                         <th>Nº</th> 
                         <th>Habitación</th>
-                        <th>Precio tarifa</th>
+                        <th>Artículo</th>
                         <th>Cantidad</th> 
                         <th>Precio unitario</th>
                         <th>Total</th>
@@ -305,13 +323,13 @@ if($id_caja!=0){
                    <?php if($reporproduct->fecha_creada!=NULL){ ?>
                       <tr>
                         <td><?php echo $numero; ?></td>
-                        <td><?php echo $reporproduct->getProceso()->getHabitacion()->nombre; ?></td>
+                        <td><?php echo ($reporproduct->id_operacion!=NULL ? $reporproduct->getProceso()->getHabitacion()->nombre : 'Venta libre'); ?></td>
                         <td><?php echo $reporproduct->getProducto()->nombre; ?></td>
                         <td><b><?php echo $reporproduct->cantidad; ?></b></td>
                         <td><b>S/   <?php echo number_format($reporproduct->precio,2,'.',','); ?></b></td>
                         <?php $subtotal1=$reporproduct->cantidad*$reporproduct->precio; ?>
                         <td><b>S/    <?php echo number_format($subtotal1,2,'.',','); ?></b></td>
-                        <td><?php echo date($reporproduct->fecha_creada); ?></td>
+                        <td><?php echo date("H:i:s", strtotime($reporproduct->fecha_creada)); ?></td>
                       </tr> 
                     <?php $subtotal2=$subtotal1+$subtotal2; ?>
                     <?php }; ?>
@@ -332,7 +350,34 @@ if($id_caja!=0){
                 ?>
               </div>
               <!-- /.tab-pane -->
-              
+              <div class="tab-pane" id="tab_3">
+                <?php $abonos = ProcesoData::getReservasAbonadasCaja($id_caja);
+                if(count($abonos)>0){ ?>
+                <table class="footable table table-custom" style="font-size: 11px;">
+                  <thead style="color: black; background-color: #d2d6de;">
+                    <th>Nº</th>
+                    <th>Habitación</th>
+                    <th>Cliente</th>
+                    <th>Monto abonado</th>
+                    <th>Fecha</th>
+                  </thead>
+                  <?php $i=0; $sum_abonos=0; foreach($abonos as $a): $i++; $sum_abonos += floatval($a->dinero_dejado); ?>
+                  <tr>
+                    <td><?php echo $i; ?></td>
+                    <td><?php echo $a->getHabitacion()->nombre; ?></td>
+                    <td><?php echo $a->getCliente()->nombre; ?></td>
+                    <td>S/ <?php echo number_format($a->dinero_dejado,2,'.',','); ?></td>
+                    <td><?php echo date('Y-m-d H:i:s', strtotime($a->fecha_creada)); ?></td>
+                  </tr>
+                  <?php endforeach; ?>
+                  <tfoot style="color: black; background-color: #e3e4e6;">
+                    <th colspan="3"><p class="pull-right">Total</p></th>
+                    <th><b>S/ <?php echo number_format($sum_abonos,2,'.',','); ?></b></th>
+                    <th></th>
+                  </tfoot>
+                </table>
+                <?php } else { echo "<h4 class='alert alert-success'>NO HAY ABONOS</h4>"; } ?>
+              </div>
               <!-- /.tab-pane -->
             </div>
             <!-- /.tab-content -->

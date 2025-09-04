@@ -2,15 +2,16 @@
 class SueldoData {
 	public static $tablename = "sueldo";
 
-	public function SueldoData(){
+	public function __construct(){
 		$this->fecha_pago = "";
 	}
+	public function SueldoData(){ $this->__construct(); }
 
 	public function getUsuario(){ return UserData::getById($this->id_usuario);}
 
 	public function add(){
 		$sql = "insert into sueldo (id_usuario,monto,dia_pago,fecha_comienzo) ";
-		$sql .= "value ($this->id_usuario,\"$this->monto\",\"$this->dia_pago\",\"$this->fecha_comienzo\")";
+		$sql .= "values ($this->id_usuario,\"$this->monto\",\"$this->dia_pago\",\"$this->fecha_comienzo\")";
 		return Executor::doit($sql);
 	}
 

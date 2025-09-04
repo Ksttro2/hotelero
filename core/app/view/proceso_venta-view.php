@@ -80,12 +80,22 @@ if(count($habitacion)>0){ ?>
 				</button>
 			    </div>
 
-				<div class="col-md-3">
-				<select class="form-control pull-right" name="pagado">
-					<option value="1">PAGADO</option>
-					<option value="2">FALTA PAGAR</option>
-				</select>
-			    </div>
+                <div class="col-md-3">
+                <select class="form-control pull-right" name="pagado">
+                    <option value="1">PAGADO</option>
+                    <option value="2">FALTA PAGAR</option>
+                </select>
+                </div>
+                <div class="col-md-3">
+                <?php $tipos = TipoComprobanteData::getAll(); ?>
+                <select class="form-control pull-right" name="id_tipo_comprobante" required>
+                    <?php if(count($tipos)>0){ foreach($tipos as $tc): ?>
+                        <option value="<?php echo $tc->id; ?>"><?php echo $tc->nombre; ?></option>
+                    <?php endforeach; } else { ?>
+                        <option value="1">Boleta</option>
+                    <?php } ?>
+                </select>
+                </div>
 				
                 <button type="submit" class="btn btn-success pull-right" >
 					<span class="glyphicon glyphicon-save"></span> Terminar venta

@@ -1,4 +1,4 @@
-  
+﻿  
 <?php 
 date_default_timezone_set('America/Lima');
      $hoy = date("Y-m-d"); 
@@ -39,6 +39,36 @@ $(function() {
             });
     }); 
 </script>
+<script type="text/javascript">
+// Buscar reserva y precargar datos (click bot�n y blur de documento)
+function fetchReservaAbono(doc){
+  var idHab = $('#id_habitacion').val() || (new URLSearchParams(window.location.search)).get('id_habitacion');
+  if(!doc){ return; }
+  $.ajax({ url:'index.php?action=reserva&accion=buscar', method:'POST', dataType:'json', data:{ documento: $.trim(doc), id_habitacion: idHab } })
+   .done(function(r){
+     if(r && r.ok){
+       $('#documento').val(r.cliente.documento);
+       $('#nombre').val(r.cliente.nombre);
+       $('#direccion').val(r.cliente.direccion||''); $('#giro').val(r.cliente.email||''); $('#estado_civil').val(r.cliente.telefono||'');
+       $('#id').val(r.cliente.id);
+       $('#id_reserva').val(r.reserva.id);
+       $('#reserva_abono_input').val(r.reserva.dinero_dejado);
+       $('#reserva_info').show();
+       $('#reserva_nombre').text('Cliente: '+r.cliente.nombre);
+       $('#reserva_abono').text('Abono: S/ '+parseFloat(r.reserva.dinero_dejado||0).toFixed(2));
+       if (typeof updateSaldo === 'function') { try { updateSaldo(); } catch(e){} }
+     }
+   });
+}
+$(function(){
+  $(document).on('click','#btnBuscarReserva', function(){
+    fetchReservaAbono($('#buscar_doc_reserva').val());
+  });
+  $(document).on('blur','#documento', function(){
+    fetchReservaAbono($(this).val());
+  });
+});
+</script>
 
 <script type="text/javascript">
 $(function() {
@@ -76,7 +106,7 @@ $(function() {
 
       <?php if (isset($_GET['id_habitacion'])) { ?>
          <?php $habitacion = HabitacionData::getById($_GET['id_habitacion']);
-                if(array($habitacion)>0){
+                if($habitacion){
                   // si hay habitacion
                   ?>
         <div class="tile-header dvd dvd-btm">
@@ -86,6 +116,24 @@ $(function() {
             <!-- /.box-header -->
             <div class="box-body">
               <div class="table-responsive">
+                <div class="alert alert-info">
+                  <strong>Tomar reserva:</strong> Ingrese documento y busque la reserva para esta habitación.
+                  <div class="row" style="margin-top:8px;">
+                    <div class="col-sm-6">
+                      <div class="input-group">
+                        <span class="input-group-addon">Documento</span>
+                        <input type="text" id="buscar_doc_reserva" class="form-control" placeholder="Nro de cédula/DNI">
+                        <span class="input-group-btn">
+                          <button class="btn btn-primary" type="button" id="btnBuscarReserva">Buscar</button>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6" id="reserva_info" style="display:none;">
+                      <span class="label label-success" id="reserva_nombre"></span>
+                      <span class="label label-default" id="reserva_abono" style="margin-left:6px;"></span>
+                    </div>
+                  </div>
+                </div>
                 <table class="table no-margin">
                   <tbody style="padding: 0px;">
                   <tr style="padding: 0px;">
@@ -172,7 +220,9 @@ $(function() {
                                 </div>
                                 
                                 <input type="text" class="form-control" name="documento" id="documento" required="required" placeholder="Ingrese el numero ">
-                                <input type="hidden" id="id">
+                                <input type="hidden" id="id" name="id_cliente">
+                                <input type="hidden" id="id_reserva" name="id_reserva">
+                                <input type="hidden" id="reserva_abono_input" name="reserva_abono">
                                 
                                 
                                
@@ -333,6 +383,14 @@ $(function() {
               <div class="form-group" id="mostrar_precio">
                 
               </div>
+              <div class="form-group" id="total_resumen" style="display:none;">
+                <div class="input-group">
+                  <div class="input-group-addon">Abono reserva</div>
+                  <input type="text" class="form-control" id="spAbono" value="0.00" readonly>
+                  <div class="input-group-addon">A pagar ahora</div>
+                  <input type="text" class="form-control" id="spSaldo" value="0.00" readonly>
+                </div>
+              </div>
  
               
 
@@ -486,6 +544,8 @@ function sumar() {
   //alert(total);
   document.getElementById('spTotal').innerHTML = r;
 
+  if (typeof updateSaldo === 'function') { try { updateSaldo(); } catch(e){} }
+
   var fechamin = $("#fecha1").val()
   var fechaSumada = sumaFecha(m2,fechamin); /* Le sumas un dia */
   document.getElementById('fecha_salida').value = fechaSumada;
@@ -493,18 +553,20 @@ function sumar() {
 }
 
 
-function CargarTarifa(val)
-{
-    $('#mostrar_precio').html("Por favor espera un momento");    
-    $.ajax({
-        type: "POST",
-        url: 'index.php?action=tarifa',
-        data: 'id='+val,
-        success: function(resp){
-            $('#mostrar_precio').html(resp);
-        }
-    });
-};
+  function CargarTarifa(val)
+  {
+      $('#mostrar_precio').html("Por favor espera un momento");    
+      $.ajax({
+          type: "POST",
+          url: 'index.php?action=tarifa',
+          data: 'id='+val,
+          success: function(resp){
+              $('#mostrar_precio').html(resp);
+              // Recalcular saldo tras actualizar tarifa
+              if (typeof updateSaldo === 'function') { try { updateSaldo(); } catch(e){} }
+          }
+      });
+  };
 
 function CargarMediopago(val)
 {
@@ -532,18 +594,19 @@ function MostrarDocumento(val)
     }); 
 }; 
 
-function MostrarSelectMedioPago(val)
-{
-    $('#mostrar_selectmediopago').html("Por favor espera un momento");    
-    $.ajax({
-        type: "POST",
-        url: 'index.php?action=select_mediopago',
-        data: 'id='+val,
-        success: function(resp){
-            $('#mostrar_selectmediopago').html(resp);
-        }
-    });
-};
+  function MostrarSelectMedioPago(val)
+  {
+      $('#mostrar_selectmediopago').html("Por favor espera un momento");    
+      $.ajax({
+          type: "POST",
+          url: 'index.php?action=select_mediopago',
+          data: 'id='+val,
+          success: function(resp){
+              $('#mostrar_selectmediopago').html(resp);
+              if (typeof updateSaldo === 'function') { try { updateSaldo(); } catch(e){} }
+          }
+      });
+  };
 
 
   
@@ -554,6 +617,31 @@ function MostrarSelectMedioPago(val)
 
     
   </script>
+<script>
+// Mostrar abono y saldo a pagar cuando se elige "Pagado"
+function parseMoney(v){ var n=parseFloat((v||'').toString().replace(/,/g,'')); return isNaN(n)?0:n; }
+function getText(selector){ var el=document.querySelector(selector); return el?el.textContent.trim():''; }
+function updateSaldo(){
+  var total = parseMoney(getText('#spTotal'));
+  var abono = parseMoney(document.getElementById('reserva_abono_input') ? document.getElementById('reserva_abono_input').value : '0');
+  var pagarAhora = Math.max(0, total - abono);
+  var resumen = document.getElementById('total_resumen');
+  if(resumen){ resumen.style.display = ((total>0 || abono>0) ? 'block' : 'none'); }
+  var spAb = document.getElementById('spAbono');
+  var spSa = document.getElementById('spSaldo');
+  if(spAb){ spAb.value = abono.toFixed(2); }
+  if(spSa){ spSa.value = pagarAhora.toFixed(2); }
+}
+
+// Hooks de cambio para recalcular
+document.addEventListener('change', function(e){
+  if(e.target && e.target.name==='pagado'){ updateSaldo(); }
+});
+
+// Recalcular cuando haya abono de reserva cargado
+document.addEventListener('DOMContentLoaded', function(){ setTimeout(updateSaldo, 300); });
+</script>
+
 
 
 

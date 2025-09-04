@@ -2,7 +2,7 @@
 class ProductData {
 	public static $tablename = "product";
 
-	public function ProductData(){
+	public function __construct(){
 		$this->name = "";
 		$this->price_in = "";
 		$this->price_out = "";
@@ -11,17 +11,18 @@ class ProductData {
 		$this->presentation = "0";
 		$this->created_at = "NOW()";
 	}
+	public function ProductData(){ $this->__construct(); }
 
 	public function getCategory(){ return CategoryData::getById($this->category_id);}
 
 	public function add(){
 		$sql = "insert into ".self::$tablename." (barcode,name,description,price_in,price_out,user_id,presentation,unit,category_id,inventary_min,created_at) ";
-		$sql .= "value (\"$this->barcode\",\"$this->name\",\"$this->description\",\"$this->price_in\",\"$this->price_out\",$this->user_id,\"$this->presentation\",\"$this->unit\",$this->category_id,$this->inventary_min,NOW())";
+		$sql .= "values (\"$this->barcode\",\"$this->name\",\"$this->description\",\"$this->price_in\",\"$this->price_out\",$this->user_id,\"$this->presentation\",\"$this->unit\",$this->category_id,$this->inventary_min,NOW())";
 		return Executor::doit($sql);
 	}
 	public function add_with_image(){
 		$sql = "insert into ".self::$tablename." (barcode,image,name,description,price_in,price_out,user_id,presentation,unit,category_id,inventary_min) ";
-		$sql .= "value (\"$this->barcode\",\"$this->image\",\"$this->name\",\"$this->description\",\"$this->price_in\",\"$this->price_out\",$this->user_id,\"$this->presentation\",\"$this->unit\",$this->category_id,$this->inventary_min)";
+		$sql .= "values (\"$this->barcode\",\"$this->image\",\"$this->name\",\"$this->description\",\"$this->price_in\",\"$this->price_out\",$this->user_id,\"$this->presentation\",\"$this->unit\",$this->category_id,$this->inventary_min)";
 		return Executor::doit($sql);
 	}
 

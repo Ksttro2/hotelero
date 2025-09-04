@@ -21,11 +21,10 @@ class ClienteData {
 		$this->password = ""; 
 	} 
 
-	public function add(){
-		$sql = "INSERT INTO ".self::$tablename." (nombres, apellidos, direccion, email, telefono, usuario, password) VALUES ('".addslashes($this->nombres)."', '".addslashes($this->apellidos)."', '".addslashes($this->direccion)."', '".addslashes($this->email)."', '".addslashes($this->telefono)."', '".addslashes($this->usuario)."', '".addslashes($this->password)."')";
-		Executor::doit($sql);
-		return array(null, Executor::lastInsertId());
-	}
+    public function add(){
+        $sql = "INSERT INTO ".self::$tablename." (nombres, apellidos, direccion, email, telefono, usuario, password) VALUES ('".addslashes($this->nombres)."', '".addslashes($this->apellidos)."', '".addslashes($this->direccion)."', '".addslashes($this->email)."', '".addslashes($this->telefono)."', '".addslashes($this->usuario)."', '".addslashes($this->password)."')";
+        return Executor::doit($sql);
+    }
 
 	public static function delById($id){
 		$sql = "delete from ".self::$tablename." where id=$id";

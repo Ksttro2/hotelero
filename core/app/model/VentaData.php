@@ -1,37 +1,39 @@
 <?php
 class VentaData {
-	public static $tablename = "venta";
+    public static $tablename = "venta";
 
 
-	public function VentaData(){
-		$this->nro_comprobante = ""; 
- 
-		 
-		$this->fecha_creada = "NOW()";
-	} 
+    public function __construct(){
+        $this->nro_comprobante = "";
+        $this->fecha_creada = "NOW()";
+    }
+    public function VentaData(){ $this->__construct(); }
 
 	public function getTipoComprobante(){ return TipoComprobanteData::getById($this->id_tipo_comprobante);}
 	public function getUsuario(){ return UserData::getById($this->id_usuario);}
 	public function getProveedor(){ return PersonaData::getById($this->id_proveedor);}
 
 
-	public function addVenta(){
-		$sql = "insert into venta (id_tipo_comprobante,id_tipo_pago,tipo_operacion,id_proveedor,total,id_usuario,id_caja,fecha_creada) ";
-		$sql .= "value ($this->id_tipo_comprobante,$this->id_tipo_pago,1,$this->id_proveedor,\"$this->total\",$this->id_usuario,$this->id_caja,$this->fecha_creada)";
-		return Executor::doit($sql);
-	} 
+    public function addVenta(){
+        $fecha = ($this->fecha_creada && trim($this->fecha_creada) !== "") ? $this->fecha_creada : "NOW()";
+        $sql = "insert into venta (id_tipo_comprobante,id_tipo_pago,tipo_operacion,id_proveedor,total,id_usuario,id_caja,fecha_creada) ";
+        $sql .= "values ($this->id_tipo_comprobante,$this->id_tipo_pago,1,$this->id_proveedor,\"$this->total\",$this->id_usuario,$this->id_caja,$fecha)";
+        return Executor::doit($sql);
+    }
 
-	public function addVentaHuesped(){
-		$sql = "insert into venta (id_tipo_comprobante,id_tipo_pago,tipo_operacion,total,id_usuario,id_caja,fecha_creada) ";
-		$sql .= "value ($this->id_tipo_comprobante,$this->id_tipo_pago,1,\"$this->total\",$this->id_usuario,$this->id_caja,$this->fecha_creada)";
-		return Executor::doit($sql);
-	} 
+    public function addVentaHuesped(){
+        $fecha = ($this->fecha_creada && trim($this->fecha_creada) !== "") ? $this->fecha_creada : "NOW()";
+        $sql = "insert into venta (id_tipo_comprobante,id_tipo_pago,tipo_operacion,total,id_usuario,id_caja,fecha_creada) ";
+        $sql .= "values ($this->id_tipo_comprobante,$this->id_tipo_pago,1,\"$this->total\",$this->id_usuario,$this->id_caja,$fecha)";
+        return Executor::doit($sql);
+    }
 
-	public function addCompra(){
-		$sql = "insert into venta (id_tipo_comprobante,nro_comprobante,id_proveedor,id_tipo_pago,tipo_operacion,total,id_usuario,id_caja,fecha_creada) ";
-		$sql .= "value ($this->id_tipo_comprobante,\"$this->nro_comprobante\",$this->id_proveedor,$this->id_tipo_pago,2,\"$this->total\",$this->id_usuario,$this->id_caja,$this->fecha_creada)";
-		return Executor::doit($sql);
-	} 
+    public function addCompra(){
+        $fecha = ($this->fecha_creada && trim($this->fecha_creada) !== "") ? $this->fecha_creada : "NOW()";
+        $sql = "insert into venta (id_tipo_comprobante,nro_comprobante,id_proveedor,id_tipo_pago,tipo_operacion,total,id_usuario,id_caja,fecha_creada) ";
+        $sql .= "values ($this->id_tipo_comprobante,\"$this->nro_comprobante\",$this->id_proveedor,$this->id_tipo_pago,2,\"$this->total\",$this->id_usuario,$this->id_caja,$fecha)";
+        return Executor::doit($sql);
+    }
 
 	public static function delById($id){
 		$sql = "delete from ".self::$tablename." where id=$id";

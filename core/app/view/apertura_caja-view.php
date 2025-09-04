@@ -5,9 +5,11 @@
      $hoy = date("Y-m-d");
 
     $u=null;
-    $u = UserData::getById(Session::getUID());
-    $usuario = $u->is_admin;
-    $id_usuario = $u->id;
+    if(Session::issetUID()){
+      $u = UserData::getById(Session::getUID());
+    }
+    $usuario = $u ? $u->is_admin : 0;
+    $id_usuario = $u ? $u->id : 0;
 
    $hora = date("H:i:s");
   $fecha_completo = date("Y-m-d H:i:s");   
@@ -74,12 +76,19 @@
 
 </section>
 <script>
-  $("#addcaja").submit(function(e){
-    caja = $("#caja_abierta").val();
-     
-    if(caja=="1"){
-      alert("HAY UNA CAJA ABIERTA, NO PUEDES ABRIR OTRA CAJA, NECESITAS CERRARLA");
+  $("#addcaja").on('submit', function(e){
+    var caja = $("#caja_abierta").val();
+    if(caja === "1"){
       e.preventDefault();
+      if (window.Swal) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Caja ya abierta',
+          text: 'Hay una caja abierta, no puedes abrir otra. Debes cerrarla primero.'
+        });
+      } else {
+        alert('HAY UNA CAJA ABIERTA, NO PUEDES ABRIR OTRA CAJA, NECESITAS CERRARLA');
+      }
     }
   });
 </script>
@@ -100,7 +109,7 @@
  
                                 <!-- tile body -->
                                 <div class="tile-body p-0">
-                                    <?php if(array($cajas)>0){?>
+                                    <?php if($cajas){?>
                                     <table class="table table-condensed" style="font-size: 12px;">
                                         <thead style="background-color: #16a085;
     color: white;">

@@ -2,7 +2,7 @@
 class ConfiguracionData {
 	public static $tablename = "configuracion";
 
-	public function ConfiguracionData(){
+	public function __construct(){
 		$this->nombre = "";
 		$this->direccion = "";
 		$this->estado = "";
@@ -11,11 +11,12 @@ class ConfiguracionData {
 		$this->rnc = "";
 	
 	}
+	public function ConfiguracionData(){ $this->__construct(); }
 
 	
 	public function add(){
 		$sql = "insert into ".self::$tablename." (nombre,direccion,estado,telefono,fax,rnc,registro_empresarial,ciudad) ";
-		$sql .= "value (\"$this->nombre\",\"$this->direccion\",\"$this->estado\",\"$this->telefono\",\"$this->fax\",\"$this->rnc\",\"$this->registro_empresarial\",\"$this->ciudad\")";
+		$sql .= "values (\"$this->nombre\",\"$this->direccion\",\"$this->estado\",\"$this->telefono\",\"$this->fax\",\"$this->rnc\",\"$this->registro_empresarial\",\"$this->ciudad\")";
 		return Executor::doit($sql);
 	}
 	

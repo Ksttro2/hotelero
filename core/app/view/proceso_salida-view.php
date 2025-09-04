@@ -255,17 +255,19 @@ $fecha1 = new DateTime($habitacion->fecha_entrada);//fecha inicial
                   var numero1 = Number(caja["numero1"].value);
                   var numero2 = Number(caja["numero2"].value);
                   var subtotal = Number(caja["subtotal"].value);
-                  resultado=numero2;
+                  var abono = Number(caja["abono"].value || 0);
+                  // resultado: saldo alojamiento + cargo tardío
+                  resultado = Math.max(0, (numero*numero1) - abono) + numero2;
                   total=resultado+subtotal;
                   if(!isNaN(resultado)){
-                  caja["resultado"].value=(numero*numero1)+numero2;
+                  caja["resultado"].value=Math.max(0, (numero*numero1) - abono) + numero2;
                   }
                   if(!isNaN(total)){
                   caja["total"].value=resultado+subtotal;
                   }
                   }
                   </script>
-
+                  <input type="hidden" name="abono" value="<?php echo isset($habitacion->dinero_dejado)? floatval($habitacion->dinero_dejado):0; ?>" onKeyUp="fncSumar()">
                  
                   <input type="hidden" name="numero" size="2" value="<?php echo $habitacion->precio; ?>" onKeyUp="fncSumar()">
                   
@@ -333,8 +335,16 @@ $fecha1 = new DateTime($habitacion->fecha_entrada);//fecha inicial
                   <th colspan="4" style="border-right: 1px solid #a09e9e;"><p style="float: right;font-size: 18px;">Total S/  </p></th>
                   <input type="hidden" name="subtotal" value="<?php echo $total; ?>" onKeyUp="fncSumar()">
 
-                  <?php if($habitacion->pagado=='1'){ $sumarrr=0;}else{ $sumarrr= $habitacion->precio*$habitacion->cant_noche; } ?>
+                  <?php 
+                  $abono = isset($habitacion->dinero_dejado)? floatval($habitacion->dinero_dejado):0; 
+                  if($habitacion->pagado=='1'){ $sumarrr=0; }
+                  else { $sumarrr= max(0, ($habitacion->precio*$habitacion->cant_noche) - $abono); } ?>
                   <th style="width: 100px;"><b><input type="text" style="border-color: green;" readonly name="total" value="<?php echo $total + $sumarrr; ?>"></b></th>
+                </tr>
+                <tr>
+                  <th></th>
+                  <th colspan="4" style="text-align:right;">Abono de reserva:</th>
+                  <th><b>S/ <?php echo number_format($abono,2,'.',','); ?></b></th>
                 </tr>
 
 

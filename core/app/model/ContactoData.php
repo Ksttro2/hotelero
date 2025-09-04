@@ -3,16 +3,17 @@ class ContactoData {
 	public static $tablename = "contacto";
 
 
-	public function ContactoData(){
+	public function __construct(){
 		$this->documento = ""; 
 		$this->nombre = "";
 		$this->telefono = "";
 		$this->email = "";
-	} 
+	}
+	public function ContactoData(){ $this->__construct(); }
 
 	public function add(){
 		$sql = "insert into contacto (documento,nombre,telefono,email,id_persona) ";
-		$sql .= "value (\"$this->documento\",\"$this->nombre\",\"$this->telefono\",\"$this->email\",$this->id_persona)";
+		$sql .= "values (\"$this->documento\",\"$this->nombre\",\"$this->telefono\",\"$this->email\",$this->id_persona)";
 		return Executor::doit($sql);
 	}
 

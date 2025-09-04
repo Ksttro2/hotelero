@@ -153,10 +153,8 @@ tr:hover td { background: #d0dafd; color: #339; }
             <td ><b>S/   <?php echo number_format($reportediario->cant_noche,2,'.',','); ?></b></td>
             <?php $subtotal= ($reportediario->precio*$reportediario->cant_noche)+$reportediario->total; ?>
             <td >S/    <?php echo number_format($subtotal,2,'.',','); ?></td>
-            <td><?php echo date($reportediario->fecha_entrada); ?></td>
-            <?php $fecha=date($reportediario->fecha_salida); ?>
-            
-            <td><?php echo date("h:j:i", strtotime($fecha)); ?></td>
+            <td><?php echo date("H:i:s", strtotime($reportediario->fecha_entrada)); ?></td>
+            <td><?php echo date("H:i:s", strtotime($reportediario->fecha_salida)); ?></td>
             
             
         </tr>
@@ -169,7 +167,7 @@ tr:hover td { background: #d0dafd; color: #339; }
                         <th style="width: 20%;"></th>
                         <th style="width: 30%;"></th>
                         <th style="width: 25%;">TOTAL</th>
-                        <th style="width: 30%;float: right !important;">$   <?php echo number_format($total,2,'.',','); ?> </th>
+                        <th style="width: 30%;float: right !important;">S/   <?php echo number_format($total,2,'.',','); ?> </th>
                         <th style="width: 20%;"></th>
                         <th style="width: 20%;"> </th> 
             </tr>
@@ -221,9 +219,7 @@ tr:hover td { background: #d0dafd; color: #339; }
             <td >S/    <?php echo   number_format($reporproduct->precio,2,'.',','); ?><br /></td>
             <?php $subtotal1=$reporproduct->cantidad*$reporproduct->precio; ?>
             <td><b>S/   <?php echo number_format($subtotal1,2,'.',','); ?></b></td>
-            <?php $fecha=date($reporproduct->fecha_creada);?>
-            
-            <td><?php echo date("h:j:i", strtotime($fecha)); ?></td>
+            <td><?php echo date("H:i:s", strtotime($reporproduct->fecha_creada)); ?></td>
             
             
         </tr>
